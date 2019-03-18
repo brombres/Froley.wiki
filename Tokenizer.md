@@ -32,7 +32,7 @@ Command Name             | Description
 [`restart`](#restart)    | Restart program from current or specified start label
 [`mode <label-name>`](#mode) | Change start label
 [`error`](#error)        | Throw error using text in `buffer` or specified string as message
-`markSourcePosition`     | Record current source position for next token or error
+[`markSourcePosition`](#marksourceposition) | Record current source position for next token or error
 `accept <TYPE-NAME>`     | Create a new token and restart program
 `goto <label>`           | Jump to label
 `if/elseIf/else/endIf`   | `if` statement
@@ -95,4 +95,12 @@ Changes the tokenizer start label for next restart. Does not halt current execut
 
 ## Description
 Throws an error using the last source code position noted with `markSourcePosition` and a message in `buffer`. The literal string variant copies the message to the buffer before throwing the error.
+
+# markSourcePosition
+## Syntax
+
+    markSourcePosition
+
+## Description
+Causes the VM to note the current filename, line, and column of the source code currently being tokenized.
 
