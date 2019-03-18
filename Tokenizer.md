@@ -4,9 +4,9 @@ The `[tokenizer]` section of a `.froley` file contains tokenizer source code wri
 A tokenizer VM will repeatedly re-run the FTL program to obtain each next token until the program either signals that no further tokens are available or generates an error. The program begins at the first command by default.
 
 # Labels
-Standard labels are defined with single angle brackets: `<label>`. They can be used as a subroutine call or a `goto` target.
+Standard *labels* are defined with single angle brackets: `<label>`. They can be used as a subroutine call or a `goto` target.
 
-*Entry Point* labels are defined with double angle brackets: `<<label>>`. They act like regular labels and can also be used as entry points into the tokenizer program, which can effectively be used to put the tokenizer into different states. The entry point can be dynamically changed, either externally in the VM or internally using the `mode` command.
+*Start labels* are defined with double angle brackets: `<<label>>`. They act like regular labels and can also be used as entry points into the tokenizer program, which can effectively be used to put the tokenizer into different *modes* or states. The active start label can be dynamically changed, either externally in the VM or internally using the `mode` command.
 
 # Registers
 
@@ -29,11 +29,9 @@ Note: while angle brackets are necessary to define labels, in the following comm
 Command Name             | Description
 -------------------------|--------------------------------------------------------------------
 [`halt`](#halt)          | Tokenization complete
-`restart`                | Restart program from current entry point
-`restart <label-name>`   | Change entry point and restart
-`mode <label-name>`      | Change entry point
-`error buffer`           | Throw error using text in `buffer` as message
-`error "message"`        | Copy message to buffer and throw error
+[`restart`](#restart)    | Restart program from current or specified start label
+[`mode <label-name>`](#mode) | Change start label
+[`error`](#error)        | Throw error using text in `buffer` or specified string as message
 `markSourcePosition`     | Record current source position for next token or error
 `accept <TYPE-NAME>`     | Create a new token and restart program
 `goto <label>`           | Jump to label
@@ -66,9 +64,35 @@ Command Name             | Description
 
 # halt
 ## Syntax
+
     halt
 
 ## Description
 Call when `hasAnother` returns false and no input remains to be tokenized.  Stops the program and indicates that tokenization is complete.
 
+# restart
+## Syntax
+
+    restart
+    restart <start-label-name>
+
+## Description
+Stops execution of the tokenizer program and restarts at either the current start label (~mode) or a specified new start label.
+
+# mode
+## Syntax
+
+    mode <start-label-name>
+
+## Description
+Changes the tokenizer start label for next restart. Does not halt current execution.
+
+# error
+## Syntax
+
+    error buffer
+    error "<message>"
+
+## Description
+Throws an error using the last source code position noted with `markSourcePosition` and a message in `buffer`. The literal string variant copies the message to the buffer before throwing the error.
 
