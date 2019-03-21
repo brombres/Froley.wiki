@@ -133,5 +133,5 @@ The following *which-input* is equivalent to the one above:
     
  ### Which-Buffer
  
- `which (buffer)` is very similar to `which (input)` with two differences: 1) the input comes from the characters already collected in `buffer`, and 2) only complete matches are allowed.
+ `which (buffer)` is very similar to `which (input)` with two differences: 1) the input comes from the characters already collected in `buffer`, and 2) only complete matches are allowed, where the `case` string completely matches the content of `buffer`.
  
