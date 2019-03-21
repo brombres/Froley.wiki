@@ -78,8 +78,8 @@ result = *integer*                    | Set `result` to the given integer value.
 result = ch                           | Set `result` to the value of `ch`.
 result = count                        | Set `result` to the value of `count`.
 return                                | Return from subroutine.
-which (buffer)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [[Which Buffer]].
-which (input)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [[Which Input]].
+which (buffer)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [[Which-Buffer]].
+which (input)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [[Which-Input]].
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
 while (*condition*)<br/>&nbsp;&nbsp;...<br/>endWhile | Multi-line `while` loop.
 
@@ -106,6 +106,32 @@ ch is not digit base count            | *True* if `ch` is not a base `count` dig
 ch is letter                          | *True* if `ch` is a letter a..z or A..Z.
 ch is not letter                      | *True* if `ch` is not a letter a..z or A..Z.
 
-### Which Input
+### Which-Input
 
-A `which (input)` control structure creates a *scan table* that parses the **longest match**
+The `which (input)` control structure contains any number of `case "<string>"` statements. It finds the literal string with the **longest match** that can be read from the input, then executes the commands in that `case`. If no cases match then the `others` block is executed.
+
+    which (input)
+      case "+":  accept SYMBOL_PLUS
+      case "++": accept SYMBOL_PLUS_PLUS
+      others: ...
+    endWhich
+    
+Along with `case` and `others`, a `which` may contain commands `acceptAll [section]` and `discardAll [section]`, which are shorthand for accepting or discarding each token type defined in the given section.
+
+For example, given the following `[symbols]` section:
+
+    [symbols]
+    SYMBOL_PLUS      +
+    SYMBOL_PLUS_PLUS ++
+
+The following *which-input* is equivalent to the one above:
+
+    which (input)
+      acceptAll [symbols]
+      others: ...
+    endWhich
+    
+ ### Which-Buffer
+ 
+ `which (buffer)` is very similar to `which (input)` with two differences: 1) the input comes from the characters already collected in `buffer`, and 2) only complete matches are allowed.
+ 
