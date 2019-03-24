@@ -78,8 +78,8 @@ result = *integer*                    | Set `result` to the given integer value.
 result = ch                           | Set `result` to the value of `ch`.
 result = count                        | Set `result` to the value of `count`.
 return                                | Return from subroutine.
-which (buffer)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [[Which-Buffer]].
-which (input)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [[Which-Input]].
+which (buffer)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Buffer](#which-buffer).
+which (input)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Input](#which-input).
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
 while (*condition*)<br/>&nbsp;&nbsp;...<br/>endWhile | Multi-line `while` loop.
 
