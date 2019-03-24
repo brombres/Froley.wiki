@@ -3,12 +3,12 @@ The `[tokenizer]` section of a `.froley` file contains tokenizer source code wri
 
 A tokenizer VM will repeatedly re-run the FTL program to obtain each next token until the program either signals that no further tokens are available or generates an error. The program begins at the first command by default.
 
-# Labels
-Standard *labels* are defined with single angle brackets: `<label>`. They can be used as a subroutine call or a `goto` target.
+# Command Reference
+While many of the FTL commands are written in a high-level, general style, only the specific variations shown here may be used. This is due to the limited and speed-optimized bytecode instruction set. For example, `ch += count` is a valid command but `count += ch` is not.
 
-*Start labels* are defined with double angle brackets: `<<label>>`. They act like regular labels and can also be used as entry points into the tokenizer program, which can effectively be used to put the tokenizer into different *modes* or states. The active start label can be dynamically changed, either externally in the VM or internally using the `mode` command.
+Note: while angle brackets are necessary to define labels, in the following commands they are not used literally and instead they are used to indicate placeholders for actual values.
 
-# Registers
+## Registers
 
 FTL operations use and affect a handful of predefined variables called *registers*.
 
@@ -20,11 +20,14 @@ buffer   |StringBuilder | Direct   | Builds a string of characters to be tokeniz
 result   |Int32         | Mixed    | Stores the result of various operations.
 stack    |Int32[]       | Implicit | Used as both call stack and data stack.
 ip       |Int32         | Implicit | Instruction Pointer - address of next instruction.
+start_ip |Int32         | Implicit | The IP of the current Start Label.
 
-# Command Reference
-While many of the FTL commands are written in a high-level, general style, only the specific variations shown here may be used. This is due to the limited and speed-optimized bytecode instruction set. For example, `ch += count` is a valid command but `count += ch` is not.
 
-Note: while angle brackets are necessary to define labels, in the following commands they are not used literally and instead they are used to indicate placeholders for actual values.
+## Labels
+Standard *labels* are defined with single angle brackets: `<label>`. They can be used as a subroutine call or a `goto` target.
+
+*Start labels* are defined with double angle brackets: `<<label>>`. They act like regular labels and can also be used as entry points into the tokenizer program, which can effectively be used to put the tokenizer into different *modes* or states. The active start label can be dynamically changed, either externally in the VM or internally using the `mode` command.
+
 
 ## Statements
 
@@ -106,7 +109,7 @@ ch is not digit base count            | *True* if `ch` is not a base `count` dig
 ch is letter                          | *True* if `ch` is a letter a..z or A..Z.
 ch is not letter                      | *True* if `ch` is not a letter a..z or A..Z.
 
-### Which-Input
+## Which-Input
 
 The `which (input)` control structure contains any number of `case "<string>"` statements. It finds the literal string with the **longest match** that can be read from the input, then executes the commands in that `case`. If no cases match then the `others` block is executed.
 
@@ -131,7 +134,13 @@ The following *which-input* is equivalent to the one above:
       others: ...
     endWhich
     
- ### Which-Buffer
+ ## Which-Buffer
  
  `which (buffer)` is very similar to `which (input)` with two differences: 1) the input comes from the characters already collected in `buffer`, and 2) only complete matches are allowed, where the `case` string completely matches the content of `buffer`.
  
+# Simple Tokenizer Example
+Here is the tokenizer from `Demos/Simple/Simple.froley`. 
+
+(TODO)
+
+
