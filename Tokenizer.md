@@ -139,8 +139,77 @@ The following *which-input* is equivalent to the one above:
  `which (buffer)` is very similar to `which (input)` with two differences: 1) the input comes from the characters already collected in `buffer`, and 2) only complete matches are allowed, where the `case` string completely matches the content of `buffer`.
  
 # Simple Tokenizer Example
-Here is the tokenizer from `Demos/Simple/Simple.froley`. 
+Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifiers, integers, and the set of symbols `()=+-*/^`.
 
-(TODO)
+    [whitespace]
+    WS_SPACE   ' '
+    WS_TAB     '\t'
+    WS_NEWLINE '\n'
+
+    [tokens]
+    IDENTIFIER identifier
+    INTEGER    integer
+
+    [keywords]
+
+    [symbols]
+    SYMBOL_ASTERISK             *
+    SYMBOL_CARET                ^
+    SYMBOL_CLOSE_PAREN          )
+    SYMBOL_EQUALS               =
+    SYMBOL_MINUS                -
+    SYMBOL_OPEN_PAREN           (
+    SYMBOL_PLUS                 +
+    SYMBOL_SLASH                /
+
+    [tokenizer]
+    <<tokenize>>
+    which (input)
+      discardAll [whitespace]
+    endWhich
+
+    <whitespace_consumed>
+    markSourcePosition
+    if (not hasAnother) halt
+
+    if (scanIdentifier)
+      which (buffer)
+        acceptAll [keywords]
+        others: accept IDENTIFIER
+      endWhich
+    endIf
+
+    which (input)
+      acceptAll [symbols]
+      case '#'
+        # Single-line comment
+        ch = read
+        while (ch != '\n') ch = read
+        discard
+      others
+        ch = peek
+        if (ch is digit)
+          scan_integer
+          accept INTEGER
+        endIf
+    endWhich
+
+    clear buffer
+    collect "Syntax error - unexpected '"
+    ch = peek
+    collect ch
+    collect "'."
+    error buffer
+
+    <scan_integer>
+    while (ch is digit or ch == '_')
+      ch = read
+      if (ch != '_') collect ch
+      if (not hasAnother) return
+      ch = peek
+    endWhile
+    return
+
+
 
 
