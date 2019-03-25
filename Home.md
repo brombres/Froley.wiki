@@ -8,4 +8,4 @@ The `Demos/` folder contains full Froley tokenizer and parser virtual machines w
 See:
 - [[.froley Files]]
 - [[Froley Tokenizer Language]]
-- [[Parser]]
+- [[Froley Parser Language]]
