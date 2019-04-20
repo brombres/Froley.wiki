@@ -82,8 +82,8 @@ result = *integer*                    | Set `result` to the given integer value.
 result = ch                           | Set `result` to the value of `ch`.
 result = count                        | Set `result` to the value of `count`.
 return                                | Return from subroutine.
-which (buffer)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Buffer](#which-buffer).
-which (input)<br/>&nbsp;&nbsp;acceptAll [section]<br/>&nbsp;&nbsp;discardAll [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Input](#which-input).
+which (buffer)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Buffer](#which-buffer).
+which (input)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Input](#which-input).
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
 while (*condition*)<br/>&nbsp;&nbsp;...<br/>endWhile | Multi-line `while` loop.
 
@@ -115,12 +115,12 @@ ch is not letter                      | *True* if `ch` is not a letter a..z or A
 The `which (input)` control structure contains any number of `case "<string>"` statements. It finds the literal string with the **longest match** that can be read from the input, then executes the commands in that `case`. If no cases match then the `others` block is executed.
 
     which (input)
-      case "+":  accept SYMBOL_PLUS
-      case "++": accept SYMBOL_PLUS_PLUS
+      case "+":  produce SYMBOL_PLUS
+      case "++": produce SYMBOL_PLUS_PLUS
       others: ...
     endWhich
     
-Along with `case` and `others`, a `which` may contain commands `acceptAll [section]` and `discardAll [section]`, which are shorthand for accepting or discarding each token type defined in the given section.
+Along with `case` and `others`, a `which` may contain commands `produceAny [section]` and `discardAny [section]`, which are shorthand for producing or discarding each token type defined in the given section.
 
 For example, given the following `[symbols]` section:
 
@@ -131,7 +131,7 @@ For example, given the following `[symbols]` section:
 The following *which-input* is equivalent to the one above:
 
     which (input)
-      acceptAll [symbols]
+      produceAny [symbols]
       others: ...
     endWhich
     
@@ -166,7 +166,7 @@ Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifier
     [tokenizer]
     <<tokenize>>
     which (input)
-      discardAll [whitespace]
+      discardAny [whitespace]
     endWhich
 
     <whitespace_consumed>
@@ -175,13 +175,13 @@ Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifier
 
     if (scanIdentifier)
       which (buffer)
-        acceptAll [keywords]
-        others: accept IDENTIFIER
+        produceAny [keywords]
+        others: produce IDENTIFIER
       endWhich
     endIf
 
     which (input)
-      acceptAll [symbols]
+      produceAny [symbols]
       case '#'
         # Single-line comment
         ch = read
@@ -191,7 +191,7 @@ Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifier
         ch = peek
         if (ch is digit)
           scan_integer
-          accept INTEGER
+          produce INTEGER
         endIf
     endWhich
 
