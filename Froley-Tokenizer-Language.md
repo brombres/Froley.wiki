@@ -36,7 +36,6 @@ Statement                             | Description
 <*label-name*>                        | Define a label that can be called by name or jumped to with `goto`.
 <<*label-name*>>                      | Define a start label that can dynamically become the program start point.
 *label-name*                          | Call subroutine at the specified label. Can be used as either a statement or an expression.
-accept *TYPE_NAME*                    | Create a new token and restart program.
 ch = *integer*                        | Set `ch` to the given integer value.
 ch = count                            | Set `ch` to the value of `count`.
 ch = peek                             | Sets ch to be the next input character without removing it.
@@ -61,6 +60,7 @@ count -= *integer*                    | Subtract the given integer from `count`.
 count = *integer*                     | Set `count` to the given integer value.
 count = ch                            | Set `count` to the value of `ch`.
 count = pop                           | Pop a value off the stack and store in `count`.
+create *TYPE_NAME*                    | Create a new token and continue execution. In most cases you should use `produce` instead to automatically restart the tokenizer from the top. If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
 error                                 | Throw error using text in `buffer` or specified string as message.
 goto *label_name*                     | Jump to label.
 halt                                  | Tokenization complete.
@@ -73,6 +73,7 @@ print *character*                     | Log the specified character.
 print buffer                          | Log the current contents of `buffer`.
 print ch                              | Log the character represented by `ch`.
 print count                           | Log the integer value of `count`.
+produce *TYPE_NAME*                   | Create a new token and restart program (use `create` to avoid restarting). If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
 push ch                               | Push `ch` on the stack.
 push count                            | Push `count` on the stack.
 restart                               | Restart program from current start label.
