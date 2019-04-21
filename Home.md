@@ -9,6 +9,7 @@ Ensure that [Rogue](https://github.com/AbePralle/Rogue) is installed and then ex
 
 * `rogo simple`
 * `rogo csq`
+* `rogo json`
 * `rogo asm`
 
 See:
