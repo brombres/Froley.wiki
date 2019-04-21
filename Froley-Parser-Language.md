@@ -52,8 +52,8 @@ on TOKEN_TYPE_NAME -> CmdType(...)    | On-produce can use a token type name ins
 on 'c' -> CmdType(...)    | On-produce can use a single-quoted single character as the symbol name.
 on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next Cmd and then arbitrary single-line commands are executed.
 on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
-on "x", y, 'z': ...       | *On-commands* syntax. Equivalent to: `on "x": y; consume('z'); ...`.
-on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Equivalent to: `on "x": y; consume('z'); produce CmdType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.).
+on "x", y, 'z': ...       | *On-commands* syntax. Equivalent to: `on "x": y; consume('z'); ...`. Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
+on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Equivalent to: `on "x": y; consume('z'); produce CmdType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
 println "message"                     | Prints the given message to the console. Used for debugging.
 println *expression*                  | Prints the result of the given numerical expression.
 produce CmdType(alpha,beta)           | Like `create CmdType...` but automatically returns from the current rule.
