@@ -1,10 +1,117 @@
 # Overview
 The `[parser]` section of a `.froley` file contains parser source code written in *Froley Parser Language*. *FPL* is a domain-specific high-level language. It is imperative-procedural but some of its control structures give it an appearance similar to a rule-based language.
 
-A parser program comprises any number of *parse rules* AKA methods. Typical examples include `statements` and `expression` (meaning *parse statements* and *parse expression*). A developer can call any method via an FPL VM (`vm.call("method_name")`) and it will return either an AST "Cmd" node or null - or throw an exception.
+A parser program comprises any number of *parse rules* AKA methods. Typical examples include `statements` and `expression` (meaning *parse statements* and *parse expression*). A developer can call any method via an FPL VM (`vm.call("method_name")`) and it will either return an AST "Cmd" node, return null, or throw an exception.
 
-An FPL program does not "pass around" Cmd nodes as arguments and return values. Instead, new Cmds are implicitly added to an internal queue. When a new Cmd is created it may remove some number of subtree Cmds from the tail of the queue and store them as child Cmds.
+An FPL program does not "pass around" Cmd nodes as arguments and return values. Instead, new Cmds are implicitly added to an internal queue. When a new Cmd is created it may remove some number of subtree Cmds from the tail of the queue and store them as child Cmds before adding itself to the queue.
 
 
-# Command Reference
-TODO
+# Parse Rules
+
+    - top_level_parse_rule [ : <parse-rule-type>]
+      # code...
+
+    + nested_parse_rule [ : <parse-rule-type>]
+      # code...
+
+Nested rules are automatically linked under the previously defined rule and are automatically called as necessary.
+
+# Parse Rule Types
+*Parse Rule Type* declarations determine certain automatic calls made during the method as well as the behavior of the `on...->` (*on-produce*) operator. On-produce acts on a token, already-parsed commands, and nested rules to produce a new command.
+
+Parse rule types other than generic ParseRule require a nested rule for the on-produce operator to work. A parse rule automatically returns if an on-produce is matched. If control reaches the bottom of a parse rule without exiting due to an on-produce or `return`, then a nested parse rule is automatically called if it exists or else the method returns. Every parse rule can contain arbitrary commands in addition to on-produce statements.
+
+Rule Type                       | Example On-Produce    | Example Input      | Example Result
+--------------------------------|-----------------------|--------------------|-----------------------------
+(none)                          |(Same as ParseRule)    |(Same as ParseRule) |(Same as ParseRule)
+ParseRule                       |on "true" -> CmdTrue   |true                |CmdTrue(t)
+PreUnaryParseRule               |on "-" -> CmdNegate    |-5                  |CmdNegate(t,CmdInteger(nested_rule_t2))
+PostUnaryParseRule              |on "!" -> CmdFactorial |-5!                 |CmdFactorial(t,CmdNegate(t2,CmdInteger(t3)))
+BinaryParseRule                 |on "+" -> CmdAdd       |3 + 4 + 5           |CmdAdd( t, CmdAdd(t2,CmdInteger(t3),CmdInteger(t4)), CmdInteger(t5) )
+RightAssociativeBinaryParseRule |on "=" -> CmdAssign    |a = b = c           |CmdAssign( t, CmdAccess(t2), CmdAssign(t3,CmdAccess(t4),CmdAccess(t5)) )
+
+## Statements
+
+Statement                             | Description
+--------------------------------------|--------------------------------------------------------------------
+beginList<br>...<br>createStatements/createArgs | Any Cmd nodes generated between `beginList` and `createStatements` or `createArgs` are added to a corresponding CmdStatements or CmdArgs list.
+create CmdType                        | Creates a Cmd node of the specified CmdType and puts it on the command queue. CmdType does not need to be declared elsewhere.
+create CmdType(property=t.content:Type)| Creates a Cmd node of the specified CmdType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
+create CmdType(alpha,beta)            | (For example) the command pulls two nodes off the command queue and stores them in properties named `alpha` and `beta`. This can be mixed with the `value=t.content:Type` syntax above.
+createArgs                            | See `beginList`, above.
+createNull                            | Adds a null Cmd to the command queue.
+createStatements                      | See `beginList`, above.
+discardSavedPosition                  | See `savePosition`, below.
+if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
+if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>else<br/>&nbsp;&nbsp;...<br/>endIf | Multi-line line `if` statement.
+mustConsume("symbol")                 | Consumes a token of the specified type or else throws an error.
+on "token-symbol" -> CmdType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. CmdType declares a new node type and Froley generates source code for it. The CmdType definition automatically has a reference token `t` and child cmd proprties corresponding to the Parse Rule Type. For example, a new Cmd created in a BinaryParseRule on-produce will have properties `left` and `right` (inherited from class `CmdBinary`) that are assigned the appropriate left and right Cmd nodes.
+on "token-symbol" -> CmdType(value=t.content:Int32)  | Creates a new CmdType with an Int32 property named `value` whose value is initialized to `t.content->Int32`. The same principle can be used for String and Real64 values, etc. Use Rogue type names (Int32, String, Real64) in .froley source and the output language generator will translate them to the appropriate type for the target language.
+on TOKEN_TYPE_NAME -> CmdType(...)    | On-produce can use a token type name instead of a symbol.
+on 'c' -> CmdType(...)    | On-produce can use a single-quoted single character as the symbol name.
+on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next Cmd and then arbitrary single-line commands are executed.
+on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
+println "message"                     | Prints the given message to the console. Used for debugging.
+println *expression*                  | Prints the result of the given numerical expression.
+restorePosition                       | See `savePosition`, below.
+return                                | Returns from the given method. Does not affect the command stack. No value can be directly returned.
+savePosition, restorePosition, discardSavedPosition | Stackable token stream save points.
+syntaxError                           | Throws an "Unexpected ..." syntax error.
+trace                                 | Prints out the current line number and various state information. Used for debugging.
+var name = value                      | Creates a new variable `name` with the given Logical or Integer value. Variable has a global scope until the end of the method in which it's defined. Stacks.
+variable = value                      | Reassigns an existing variable to hold a new value.
+while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
+while (*condition*)<br/>&nbsp;&nbsp;...<br/>endWhile | Multi-line `while` loop.
+
+## Variables
+
+## Expressions
+
+Expression                            | Description
+--------------------------------------|--------------------------------------------------------------------
+(*expression*)                        | Parentheses specify order of operations.
+*expression* and *expression*         | Logical AND.
+*expression* or *expression*          | Logical OR.
+*expression* == *expression*          | True or false. Relational operators: ==, !=, <, <=, >, >=
+consume(*token-type*)                 | Attempts to read and discard a token with the given type ("symbol" or TYPE_NAME). Evaluates to *true* on success.
+false                                 | Equivalent to integer 0.
+hasAnother                            | True if another token is waiting to be parsed.
+*integer*                             | A literal integer.
+nextHasAttribute(*attribute*)         | True if the next token has the given [attribute].
+nextIs(*token-type*)                  | True if the next token is of a specified type. "symbols" and TYPE_NAMES are allowed.
+not *expression*                      | Inverts true/false.
+true                                  | Equivalent to integer 1.
+*variable-name*                       | Reads the integer value of the specified variable.
+
+# Simple Parser Example
+Here is the parser from `Demos/Simple/Parser.froley`. It parses basic expressions.
+
+    - expression
+
+    + assign : RightAssociativeBinaryParseRule
+      on "=" -> CmdAssign
+
+    + add_subtract : BinaryParseRule
+      on "+" -> CmdAdd
+      on "-" -> CmdSubtract
+
+    + multiply_divide : BinaryParseRule
+      on "*" -> CmdMultiply
+      on "/" -> CmdDivide
+
+    + power : BinaryParseRule
+      on "^" -> CmdPower
+
+    + pre_unary : PreUnaryParseRule
+      on "-" -> CmdNegate
+
+    + term
+      on IDENTIFIER -> CmdAccess( name=t.content:String )
+      on INTEGER    -> CmdLiteralInt32( value=t.content:Int32 )
+      on "("
+        expression
+        mustConsume ")"
+        return
+      endOn
+      syntaxError
+
