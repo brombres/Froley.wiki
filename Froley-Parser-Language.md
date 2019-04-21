@@ -54,6 +54,11 @@ on "symbol": ...          | If the specified token is consumed it is set to be t
 on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
 println "message"                     | Prints the given message to the console. Used for debugging.
 println *expression*                  | Prints the result of the given numerical expression.
+produce CmdType(alpha,beta)           | Like `create CmdType...` but automatically returns from the current rule.
+produceArgs                           | Like `createArgs` but automatically returns from the current rule.
+produceNull                           | Like `createNull` but automatically returns from the current rule.
+produceStatements                     | Like `createStatements` but automatically returns from the current role.
+discardSavedPosition                  | See `savePosition`, below.
 restorePosition                       | See `savePosition`, below.
 return                                | Returns from the given method. Does not affect the command stack. No value can be directly returned.
 savePosition, restorePosition, discardSavedPosition | Stackable token stream save points.
