@@ -1,216 +1,117 @@
 # Overview
-The `[tokenizer]` section of a `.froley` file contains tokenizer source code written in *Froley Tokenizer Language*. *FTL* is a domain-specific language that can be thought of as a mid-level hybrid of assembly and high-level language.
+The `[parser]` section of a `.froley` file contains parser source code written in *Froley Parser Language*. *FPL* is a domain-specific high-level language. It is imperative-procedural but some of its control structures give it an appearance similar to a rule-based language.
 
-A tokenizer VM will repeatedly re-run the FTL program to obtain each next token until the program either signals that no further tokens are available or generates an error. The program begins at the first command by default.
+A parser program comprises any number of *parse rules* AKA methods. Typical examples include `statements` and `expression` (meaning *parse statements* and *parse expression*). A developer can call any method via an FPL VM (`vm.call("method_name")`) and it will either return an AST "Cmd" node, return null, or throw an exception.
 
-# Command Reference
-While many of the FTL commands are written in a high-level, general style, only the specific variations shown here may be used. This is due to the limited and speed-optimized bytecode instruction set. For example, `ch += count` is a valid command but `count += ch` is not.
-
-Note: while angle brackets are necessary to define labels, in the following commands they are not used literally and instead they are used to indicate placeholders for actual values.
-
-## Registers
-
-FTL operations use and affect a handful of predefined variables called *registers*.
-
-Register | Data Type    | Usage    | Description
----------|--------------|----------|-----------------------------
-ch       |Int32         | Direct   | Use to store character codes; prints as a symbol.
-count    |Int32         | Direct   | Use as a counter or to store characters; prints as an integer.
-buffer   |StringBuilder | Direct   | Builds a string of characters to be tokenized, printed, or shown as an error message.
-result   |Int32         | Mixed    | Stores the result of various operations.
-stack    |Int32[]       | Implicit | Used as both call stack and data stack.
-ip       |Int32         | Implicit | Instruction Pointer - address of next instruction.
-start_ip |Int32         | Implicit | The IP of the current Start Label.
+An FPL program does not "pass around" Cmd nodes as arguments and return values. Instead, new Cmds are implicitly added to an internal queue. When a new Cmd is created it may remove some number of subtree Cmds from the tail of the queue and store them as child Cmds before adding itself to the queue.
 
 
-## Labels
-Standard *labels* are defined with single angle brackets: `<label>`. They can be used as a subroutine call or a `goto` target.
+# Parse Rules
 
-*Start labels* are defined with double angle brackets: `<<label>>`. They act like regular labels and can also be used as entry points into the tokenizer program, which can effectively be used to put the tokenizer into different *modes* or states. The active start label can be dynamically changed, either externally in the VM or internally using the `mode` command.
+    - top_level_parse_rule [ : <parse-rule-type>]
+      # code...
 
+    + nested_parse_rule [ : <parse-rule-type>]
+      # code...
+
+Nested rules are automatically linked under the previously defined rule and are automatically called as necessary.
+
+# Parse Rule Types
+*Parse Rule Type* declarations determine certain automatic calls made during the method as well as the behavior of the `on...->` (*on-produce*) operator. On-produce acts on a token, already-parsed commands, and nested rules to produce a new command.
+
+Parse rule types other than generic ParseRule require a nested rule for the on-produce operator to work. A parse rule automatically returns if an on-produce is matched. If control reaches the bottom of a parse rule without exiting due to an on-produce or `return`, then a nested parse rule is automatically called if it exists or else the method returns. Every parse rule can contain arbitrary commands in addition to on-produce statements.
+
+Rule Type                       | Example On-Produce    | Example Input      | Example Result
+--------------------------------|-----------------------|--------------------|-----------------------------
+(none)                          |(Same as ParseRule)    |(Same as ParseRule) |(Same as ParseRule)
+ParseRule                       |on "true" -> CmdTrue   |true                |CmdTrue(t)
+PreUnaryParseRule               |on "-" -> CmdNegate    |-5                  |CmdNegate(t,CmdInteger(nested_rule_t2))
+PostUnaryParseRule              |on "!" -> CmdFactorial |-5!                 |CmdFactorial(t,CmdNegate(t2,CmdInteger(t3)))
+BinaryParseRule                 |on "+" -> CmdAdd       |3 + 4 + 5           |CmdAdd( t, CmdAdd(t2,CmdInteger(t3),CmdInteger(t4)), CmdInteger(t5) )
+RightAssociativeBinaryParseRule |on "=" -> CmdAssign    |a = b = c           |CmdAssign( t, CmdAccess(t2), CmdAssign(t3,CmdAccess(t4),CmdAccess(t5)) )
 
 ## Statements
 
 Statement                             | Description
 --------------------------------------|--------------------------------------------------------------------
-<*label-name*>                        | Define a label that can be called by name or jumped to with `goto`.
-<<*label-name*>>                      | Define a start label that can dynamically become the program start point.
-*label-name*                          | Call subroutine at the specified label. Can be used as either a statement or an expression.
-ch = *integer*                        | Set `ch` to the given integer value.
-ch = count                            | Set `ch` to the value of `count`.
-ch = peek                             | Sets ch to be the next input character without removing it.
-ch = peek(*lookahead*)                | Peek any number of characters ahead, where a lookahead of 0 is the next available character.
-ch = peek(count)                      | Peek `count` number of characters ahead.
-ch = pop                              | Pop a value off the stack and store in `ch`.
-ch = read                             | Read the next character of input.
-ch = scanDigits *min*..*max*          | Attempt to parse a number with between _min_ and _max_ base-10 digits, setting `result` to indicate success.
-ch = scanDigits *min*..*max* base *b* | Attempt to parse a number with between _min_ and _max_ base-<i>b</i> digits, setting `result` to indicate success.
-ch = scanDigits *n*                   | Attempt to parse a number with exactly _n_ base-10 digits, setting `result` to indicate success.
-ch = scanDigits *n* base *b*          | Attempt to parse a number with exactly _n_ base-<i>b</i> digits, setting `result` to indicate success.
-ch += *integer*                       | Add the given integer to `ch`.
-ch += count                           | Add `count` to `ch`.
-ch -= *integer*                       | Subtract the given integer from `ch`.
-ch -= count                           | Subtract `count` from `ch`.
-clear buffer                          | Clear `buffer`.
-collect "*string*"                    | Add the specified string to `buffer`.
-collect *character*                   | Add the specified character to `buffer`.
-collect ch                            | Add the character code `ch` to `buffer`.
-count += *integer*                    | Adds the given integer to `count`.
-count -= *integer*                    | Subtract the given integer from `count`.
-count = *integer*                     | Set `count` to the given integer value.
-count = ch                            | Set `count` to the value of `ch`.
-count = pop                           | Pop a value off the stack and store in `count`.
-create *TYPE_NAME*                    | Create a new token and continue execution. In most cases you should use `produce` instead to automatically restart the tokenizer from the top. If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
-error                                 | Throw error using text in `buffer` or specified string as message.
-goto *label_name*                     | Jump to label.
-halt                                  | Tokenization complete.
+beginList<br>...<br>createStatements/createArgs | Any Cmd nodes generated between `beginList` and `createStatements` or `createArgs` are added to a corresponding CmdStatements or CmdArgs list.
+create CmdType                        | Creates a Cmd node of the specified CmdType and puts it on the command queue. CmdType does not need to be declared elsewhere.
+create CmdType(property=t.content:Type)| Creates a Cmd node of the specified CmdType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
+create CmdType(alpha,beta)            | (For example) the command pulls two nodes off the command queue and stores them in properties named `alpha` and `beta`. This can be mixed with the `value=t.content:Type` syntax above.
+createArgs                            | See `beginList`, above.
+createNull                            | Adds a null Cmd to the command queue.
+createStatements                      | See `beginList`, above.
+discardSavedPosition                  | See `savePosition`, below.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>else<br/>&nbsp;&nbsp;...<br/>endIf | Multi-line line `if` statement.
-markSourcePosition                    | Record current source position for next token or error.
-mode *label_name*                     | Change start label.
-print "*string*"                      | Log the specified string.
-print *character*                     | Log the specified character.
-print buffer                          | Log the current contents of `buffer`.
-print ch                              | Log the character represented by `ch`.
-print count                           | Log the integer value of `count`.
-produce *TYPE_NAME*                   | Create a new token and restart program (use `create` to avoid restarting). If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
-push ch                               | Push `ch` on the stack.
-push count                            | Push `count` on the stack.
-restart                               | Restart program from current start label.
-restart *label_name*                  | Restart program from specified start label.
-result = *integer*                    | Set `result` to the given integer value.
-result = ch                           | Set `result` to the value of `ch`.
-result = count                        | Set `result` to the value of `count`.
-return                                | Return from subroutine.
-which (buffer)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Buffer](#which-buffer).
-which (input)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Input](#which-input).
+mustConsume("symbol")                 | Consumes a token of the specified type or else throws an error.
+on "token-symbol" -> CmdType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. CmdType declares a new node type and Froley generates source code for it. The CmdType definition automatically has a reference token `t` and child cmd proprties corresponding to the Parse Rule Type. For example, a new Cmd created in a BinaryParseRule on-produce will have properties `left` and `right` (inherited from class `CmdBinary`) that are assigned the appropriate left and right Cmd nodes.
+on "token-symbol" -> CmdType(value=t.content:Int32)  | Creates a new CmdType with an Int32 property named `value` whose value is initialized to `t.content->Int32`. The same principle can be used for String and Real64 values, etc. Use Rogue type names (Int32, String, Real64) in .froley source and the output language generator will translate them to the appropriate type for the target language.
+on TOKEN_TYPE_NAME -> CmdType(...)    | On-produce can use a token type name instead of a symbol.
+on 'c' -> CmdType(...)    | On-produce can use a single-quoted single character as the symbol name.
+on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next Cmd and then arbitrary single-line commands are executed.
+on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
+println "message"                     | Prints the given message to the console. Used for debugging.
+println *expression*                  | Prints the result of the given numerical expression.
+restorePosition                       | See `savePosition`, below.
+return                                | Returns from the given method. Does not affect the command stack. No value can be directly returned.
+savePosition, restorePosition, discardSavedPosition | Stackable token stream save points.
+syntaxError                           | Throws an "Unexpected ..." syntax error.
+trace                                 | Prints out the current line number and various state information. Used for debugging.
+var name = value                      | Creates a new variable `name` with the given Logical or Integer value. Variable has a global scope until the end of the method in which it's defined. Stacks.
+variable = value                      | Reassigns an existing variable to hold a new value.
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
 while (*condition*)<br/>&nbsp;&nbsp;...<br/>endWhile | Multi-line `while` loop.
 
+## Variables
+
 ## Expressions
-These expressions are used as conditions for `if` or `while`. At the source level they can be considered to evaluate to *true* or *false*. At the VM level an expression will set the `result` register and be followed by a corresponding JUMP_EQ (etc.) opcode.
 
 Expression                            | Description
 --------------------------------------|--------------------------------------------------------------------
-*label-name*                          | Call subroutine at the specified label. When used in a conditional, a `result` of non-zero indicates *true*. Can also be used as a statement.
-hasAnother                            | Evaluates to *true* if another input character is available.
-consume(*character*)                  | Read and discard the specified character if possible; *true* on success.
-scanIdentifier                        | Clear `buffer` and attempt to parse an identifier using VM-defined syntax; *true* on success.
-ch == *character-or-integer*          | Compare `ch` with a character such as `'A'` or an integer such as `65`; operator can be ==, !=, <, <=, >, or >=.
-count == *character-or-integer*       | Compare `count` with a character such as `'A'` or an integer such as `65`; operator can be ==, !=, <, <=, >, or >=.
-*operand* and *operand*               | Perform logical **and** on operands. May be chained. If `and` is used then `or` cannot be used.
-*operand* or *operand*                | Perform logical **or** on operands. May be chained. If `or` is used then `and` cannot be used
-*condition*                           | One or more subroutine calls or comparisons joined with either `and` or `or` but not both.
-ch is digit                           | *True* if `ch` is a base 10 digit 0..9.
-ch is digit base *b*                  | *True* if `ch` is a base *b* digit.
-ch is digit base count                | *True* if `ch` is a base `count` digit.
-ch is not digit                       | *True* if `ch` is not a base 10 digit 0..9.
-ch is not digit base *b*              | *True* if `ch` is not a base *b* digit.
-ch is not digit base count            | *True* if `ch` is not a base `count` digit.
-ch is letter                          | *True* if `ch` is a letter a..z or A..Z.
-ch is not letter                      | *True* if `ch` is not a letter a..z or A..Z.
+(*expression*)                        | Parentheses specify order of operations.
+*expression* and *expression*         | Logical AND.
+*expression* or *expression*          | Logical OR.
+*expression* == *expression*          | True or false. Relational operators: ==, !=, <, <=, >, >=
+consume(*token-type*)                 | Attempts to read and discard a token with the given type ("symbol" or TYPE_NAME). Evaluates to *true* on success.
+false                                 | Equivalent to integer 0.
+hasAnother                            | True if another token is waiting to be parsed.
+*integer*                             | A literal integer.
+nextHasAttribute(*attribute*)         | True if the next token has the given [attribute].
+nextIs(*token-type*)                  | True if the next token is of a specified type. "symbols" and TYPE_NAMES are allowed.
+not *expression*                      | Inverts true/false.
+true                                  | Equivalent to integer 1.
+*variable-name*                       | Reads the integer value of the specified variable.
 
-## Which-Input
+# Simple Parser Example
+Here is the parser from `Demos/Simple/Parser.froley`. It parses basic expressions.
 
-The `which (input)` control structure contains any number of `case "<string>"` statements. It finds the literal string with the **longest match** that can be read from the input, then executes the commands in that `case`. If no cases match then the `others` block is executed.
+    - expression
 
-    which (input)
-      case "+":  produce SYMBOL_PLUS
-      case "++": produce SYMBOL_PLUS_PLUS
-      others: ...
-    endWhich
-    
-Along with `case` and `others`, a `which` may contain commands `produceAny [section]` and `discardAny [section]`, which are shorthand for producing or discarding each token type defined in the given section.
+    + assign : RightAssociativeBinaryParseRule
+      on "=" -> CmdAssign
 
-For example, given the following `[symbols]` section:
+    + add_subtract : BinaryParseRule
+      on "+" -> CmdAdd
+      on "-" -> CmdSubtract
 
-    [symbols]
-    SYMBOL_PLUS      +
-    SYMBOL_PLUS_PLUS ++
+    + multiply_divide : BinaryParseRule
+      on "*" -> CmdMultiply
+      on "/" -> CmdDivide
 
-The following *which-input* is equivalent to the one above:
+    + power : BinaryParseRule
+      on "^" -> CmdPower
 
-    which (input)
-      produceAny [symbols]
-      others: ...
-    endWhich
-    
- ## Which-Buffer
- 
- `which (buffer)` is very similar to `which (input)` with two differences: 1) the input comes from the characters already collected in `buffer`, and 2) only complete matches are allowed, where the `case` string completely matches the content of `buffer`.
- 
-# Simple Tokenizer Example
-Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifiers, integers, and the set of symbols `()=+-*/^`.
+    + pre_unary : PreUnaryParseRule
+      on "-" -> CmdNegate
 
-    [whitespace]
-    WS_SPACE   ' '
-    WS_TAB     '\t'
-    WS_NEWLINE '\n'
-
-    [tokens]
-    IDENTIFIER identifier
-    INTEGER    integer
-
-    [keywords]
-
-    [symbols]
-    SYMBOL_ASTERISK             *
-    SYMBOL_CARET                ^
-    SYMBOL_CLOSE_PAREN          )
-    SYMBOL_EQUALS               =
-    SYMBOL_MINUS                -
-    SYMBOL_OPEN_PAREN           (
-    SYMBOL_PLUS                 +
-    SYMBOL_SLASH                /
-
-    [tokenizer]
-    <<tokenize>>
-    which (input)
-      discardAny [whitespace]
-    endWhich
-
-    <whitespace_consumed>
-    markSourcePosition
-    if (not hasAnother) halt
-
-    if (scanIdentifier)
-      which (buffer)
-        produceAny [keywords]
-        others: produce IDENTIFIER
-      endWhich
-    endIf
-
-    which (input)
-      produceAny [symbols]
-      case '#'
-        # Single-line comment
-        ch = read
-        while (ch != '\n') ch = read
-        discard
-      others
-        ch = peek
-        if (ch is digit)
-          scan_integer
-          produce INTEGER
-        endIf
-    endWhich
-
-    clear buffer
-    collect "Syntax error - unexpected '"
-    ch = peek
-    collect ch
-    collect "'."
-    error buffer
-
-    <scan_integer>
-    while (ch is digit or ch == '_')
-      ch = read
-      if (ch != '_') collect ch
-      if (not hasAnother) return
-      ch = peek
-    endWhile
-    return
-
-
-
+    + term
+      on IDENTIFIER -> CmdAccess( name=t.content:String )
+      on INTEGER    -> CmdLiteralInt32( value=t.content:Int32 )
+      on "("
+        expression
+        mustConsume ")"
+        return
+      endOn
+      syntaxError
 
