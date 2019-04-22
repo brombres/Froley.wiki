@@ -4,7 +4,7 @@ The `[tokenizer]` section of a `.froley` file contains tokenizer source code wri
 A tokenizer VM will repeatedly re-run the FTL program to obtain each next token until the program either signals that no further tokens are available or generates an error. The program begins at the first command by default.
 
 # Command Reference
-While many of the FTL commands are written in a high-level, general style, only the specific variations shown here may be used. This is due to the limited and speed-optimized bytecode instruction set. For example, `ch += count` is a valid command but `count += ch` is not.
+While many of the FTL commands are written in a high-level, general style, only the specific variations listed here may be used. This is due to the limited and speed-optimized bytecode instruction set. For example, `ch += count` is a valid command but `count += ch` is not.
 
 Note: while angle brackets are necessary to define labels, in the following commands they are not used literally and instead they are used to indicate placeholders for actual values.
 
