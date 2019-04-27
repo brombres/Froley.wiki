@@ -61,6 +61,7 @@ count = *integer*                     | Set `count` to the given integer value.
 count = ch                            | Set `count` to the value of `ch`.
 count = pop                           | Pop a value off the stack and store in `count`.
 create *TYPE_NAME*                    | Create a new token and continue execution. In most cases `produce` should be used instead to automatically restart the tokenizer from the top. If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
+discard                               | Alias for `restart` - discards (clears) `buffer` and restarts the program from the current start label.
 error buffer                          | Throw an error using the text in `buffer` as the error message.
 error "*message*"                     | Throw an error using the specified string as the error message.
 goto *label_name*                     | Jump to label.
@@ -77,8 +78,8 @@ print count                           | Log the integer value of `count`.
 produce *TYPE_NAME*                   | Create a new token and restart program (use `create` to avoid restarting). If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
 push ch                               | Push `ch` on the stack.
 push count                            | Push `count` on the stack.
-restart                               | Restart program from current start label.
-restart *label_name*                  | Restart program from specified start label.
+restart                               | Clears `buffer` and restarts program from current start label.
+restart *label_name*                  | Clears `buffer` and restarts program from specified start label.
 result = *integer*                    | Set `result` to the given integer value.
 result = ch                           | Set `result` to the value of `ch`.
 result = count                        | Set `result` to the value of `count`.
