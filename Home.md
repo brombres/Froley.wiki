@@ -31,7 +31,7 @@ options will apply only to that language until another `--target` is specified.
 ## General Options
 <table>
   <tr><th width="25%">Option</th><th>Description</th></tr>
-  <tr><td>--language=<em>name</em></td><td>Specifies the name of the language that the Froley-generated Tokenizer and Parser will parse. For example, to generate Rogue source code that will parse a language called Simple you would write <code>froley --language=Simple --rogue</code>. If no --language is specified then the base name of the <code>.froley</code> filename is used as the language name.</td></tr>
+  <tr><td>--language=<em>name</em></td><td>Specifies the name of the language that the Froley-generated Tokenizer and Parser will parse. For example, to generate Rogue source code that will parse a language called Simple you would write <code>froley --language=Simple --target=rogue</code>. If no --language is specified then the base name of the <code>.froley</code> filename is used as the language name.</td></tr>
 </table>
 
 ## Language-Specific Options
