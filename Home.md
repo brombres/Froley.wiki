@@ -21,13 +21,12 @@ See:
     froley filename.froley [host-language] [options]
 
 ## Host Languages
-Froley can generate outputs for the following host languages and formats:
-* `--json`
-* `--rogue`
+Froley can generate outputs for the following target languages and formats:
+* `--target=json`
+* `--target=rogue`
 
-Use `--<host-language>` to include output for that language. Any successive
-options will apply to that language only. Multiple host languages can be
-specified.
+Use `--<target-language>` to include output for that language. Any successive
+options will apply only to that language until another `--target` is specified.
 
 ## General Options
 <table>
@@ -36,13 +35,13 @@ specified.
 </table>
 
 ## Language-Specific Options
-### `--json`
+### `--target=json`
 <table>
   <tr><th width="20%">Option</th><th>Description</th></tr>
   <tr><td>--output=<em>folder</em></td><td>Specifies the output folder for generated code.</td></tr>
 </table>
 
-### `--rogue`
+### `--target=rogue`
 <table>
   <tr><th width="20%">Option</th><th>Description</th></tr>
   <tr><td>
