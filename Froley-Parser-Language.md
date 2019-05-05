@@ -34,6 +34,7 @@ RightAssociativeBinaryParseRule |on "=" -> CmdAssign    |a = b = c           |Cm
 
 Statement                             | Description
 --------------------------------------|--------------------------------------------------------------------
+*identifier*                          | If *identifier* is the name of a rule method, calls that rule. If the name of a variable, reads that variable. Otherwise creates a new command node type and object of that name.
 beginList<br>...<br>createStatements/createList | Any Cmd nodes generated between `beginList` and `createList` or `createStatements` are added to a corresponding CmdList or CmdStatements list.
 create CmdType                        | Creates a Cmd node of the specified CmdType and puts it on the command queue. CmdType does not need to be declared elsewhere.
 create CmdType(property=t.content:Type)| Creates a Cmd node of the specified CmdType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
