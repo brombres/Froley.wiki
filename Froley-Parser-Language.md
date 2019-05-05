@@ -34,11 +34,11 @@ RightAssociativeBinaryParseRule |on "=" -> CmdAssign    |a = b = c           |Cm
 
 Statement                             | Description
 --------------------------------------|--------------------------------------------------------------------
-beginList<br>...<br>createStatements/createArgs | Any Cmd nodes generated between `beginList` and `createStatements` or `createArgs` are added to a corresponding CmdStatements or CmdArgs list.
+beginList<br>...<br>createStatements/createList | Any Cmd nodes generated between `beginList` and `createList` or `createStatements` are added to a corresponding CmdList or CmdStatements list.
 create CmdType                        | Creates a Cmd node of the specified CmdType and puts it on the command queue. CmdType does not need to be declared elsewhere.
 create CmdType(property=t.content:Type)| Creates a Cmd node of the specified CmdType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
 create CmdType(alpha,beta)            | (For example) the command pulls two nodes off the command queue and stores them in properties named `alpha` and `beta`. This can be mixed with the `value=t.content:Type` syntax above.
-createArgs                            | See `beginList`, above.
+createList                            | See `beginList`, above.
 createNull                            | Adds a null Cmd to the command queue.
 createStatements                      | See `beginList`, above.
 discardSavedPosition                  | See `savePosition`, below.
@@ -57,7 +57,7 @@ on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Equivalent to: `o
 println "message"                     | Prints the given message to the console. Used for debugging.
 println *expression*                  | Prints the result of the given numerical expression.
 produce CmdType(alpha,beta)           | Like `create CmdType...` but automatically returns from the current rule.
-produceArgs                           | Like `createArgs` but automatically returns from the current rule.
+produceList                           | Like `createList` but automatically returns from the current rule.
 produceNull                           | Like `createNull` but automatically returns from the current rule.
 produceStatements                     | Like `createStatements` but automatically returns from the current role.
 discardSavedPosition                  | See `savePosition`, below.
