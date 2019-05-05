@@ -116,10 +116,6 @@ Here is the parser from `Demos/Simple/Parser.froley`. It parses basic expression
     + term
       on IDENTIFIER -> CmdAccess( name=t.content:String )
       on INTEGER    -> CmdLiteralInt32( value=t.content:Int32 )
-      on "("
-        expression
-        mustConsume ")"
-        return
-      endOn
+      on "(", expression, ')': return
       syntaxError
 
