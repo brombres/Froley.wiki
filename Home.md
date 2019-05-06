@@ -1,16 +1,10 @@
 # Overview
-Froley is a "compiler compiler" for creating virtual machine-based tokenizers and parsers.
 
-A single `.froley` definition file is compiled to a `.json` file containing compressed bytecode as well as various definitions. Froley can save the JSON file for further processing with the `--json` option and/or it can create and/or update a complete parser and tokenizer framework in a specified language. Currently only Rogue is supported.
-
-The `Demos/` folder contains several full Froley examples that can be adapted to your own projects. In each case only the `.froley` file is necessary and all other parser infrastructure can be generated from it.
-
-Ensure that [Rogue](https://github.com/AbePralle/Rogue) is installed and then execute the following commands to try the different examples:
-
-* `rogo simple`
-* `rogo csq`
-* `rogo json`
-* `rogo asm`
+* Froley is a "compiler compiler" for creating virtual machine-based tokenizers and parsers.
+* A developer programs their tokenizer and parser in two different domain-specific languages: Froley Tokenizer Language (FTL) and Froley Parser Language (FPL).
+* The Froley compiler turns the Tokenizer and Parser programs into bytecode. It also generates Tokenizer and Parser VMs to run the bytecode along with supporting compiler framework in a specified target language - currently Rogue and Java target languages are supported.
+* Froley can update a previously-generated compiler framework. It will rewrite certain enumerations and add new command node (AST node) class definitions but it will not overwrite any custom modifications that have been made.
+* Consequently the ".froley" source file serves as the master definition for a custom language's syntax, grammar, tokenizer, and parser. Changes and additions made to the language can be easily propagated to various compiler implementations in a variety of host languages.
 
 See:
 - [[.froley Files]]
