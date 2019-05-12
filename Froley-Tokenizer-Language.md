@@ -38,6 +38,8 @@ Statement                             | Description
 <*label-name*>                        | Define a label that can be called by name or jumped to with `goto`.
 <<*label-name*>>                      | Define a start label that can dynamically become the program start point.
 *label-name*                          | Call subroutine at the specified label. Can be used as either a statement or an expression.
+buffer = pop                          | Sets `buffer` to be a previously pushed version.
+buffer = pop + buffer                 | Joins `pop + buffer` and pushes the result on the buffer stack.
 ch = *integer*                        | Set `ch` to the given integer value.
 ch = count                            | Set `ch` to the value of `count`.
 ch = peek                             | Sets ch to be the next input character without removing it.
@@ -71,6 +73,7 @@ halt                                  | Tokenization complete.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>else<br/>&nbsp;&nbsp;...<br/>endIf | Multi-line line `if` statement.
 markSourcePosition                    | Record current source position for next token or error.
+mustConsume(*character*)              | Throws an error if unable to consume the specified character.
 mode *label_name*                     | Change start label.
 print "*string*"                      | Log the specified string.
 print *character*                     | Log the specified character.
@@ -78,6 +81,7 @@ print buffer                          | Log the current contents of `buffer`.
 print ch                              | Log the character represented by `ch`.
 print count                           | Log the integer value of `count`.
 produce *TYPE_NAME*                   | Create a new token and restart program (use `create` to avoid restarting). If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
+push buffer                           | Push a copy of `buffer` on the buffer stack.
 push ch                               | Push `ch` on the stack.
 push count                            | Push `count` on the stack.
 restart                               | Clears `buffer` and restarts program from current start label.
@@ -86,6 +90,7 @@ result = *integer*                    | Set `result` to the given integer value.
 result = ch                           | Set `result` to the value of `ch`.
 result = count                        | Set `result` to the value of `count`.
 return                                | Return from subroutine.
+trace                                 | Prints debug info.
 which (buffer)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Buffer](#which-buffer).
 which (input)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Input](#which-input).
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
