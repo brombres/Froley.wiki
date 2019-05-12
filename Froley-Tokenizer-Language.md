@@ -75,6 +75,7 @@ if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>
 markSourcePosition                    | Record current source position for next token or error.
 mustConsume(*character*)              | Throws an error if unable to consume the specified character.
 mode *label_name*                     | Change start label.
+noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
 print "*string*"                      | Log the specified string.
 print *character*                     | Log the specified character.
 print buffer                          | Log the current contents of `buffer`.
