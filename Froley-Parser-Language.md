@@ -65,7 +65,8 @@ produceStatements                     | Like `createStatements` but automaticall
 restorePosition                       | See `savePosition`, below.
 return                                | Returns from the given method. Does not affect the command stack. No value can be directly returned.
 savePosition, restorePosition, discardSavedPosition | Stackable token stream save points.
-syntaxError                           | Throws an "Unexpected ..." syntax error.
+syntaxError                           | Throws an "Unexpected <next-token>" syntax error.
+syntaxError "*message*"               | Throws an error with the given message.
 trace                                 | Prints out the current line number and various state information. Used for debugging.
 var name = value                      | Creates a new variable `name` with the given Logical or Integer value. Variable has a global scope until the end of the method in which it's defined. Stacks.
 variable = value                      | Reassigns an existing variable to hold a new value.
