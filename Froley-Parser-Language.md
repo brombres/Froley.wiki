@@ -1,17 +1,18 @@
+
 # Overview
 The `[parser]` section of a `.froley` file contains parser source code written in *Froley Parser Language*. *FPL* is a domain-specific high-level language. It is imperative-procedural but some of its control structures give it an appearance similar to a rule-based language.
 
-A parser program comprises any number of *parse rules* AKA methods. Typical examples include `statements` and `expression` (meaning *parse statements* and *parse expression*). A developer can call any method via an FPL VM (`vm.call("method_name")`) and it will either return an AST "Cmd" node, return null, or throw an exception.
+A parser program comprises any number of *parse rules* AKA methods. Typical examples include `statements` and `expression` (meaning *parse statements* and *parse expression*). A developer can call any method via an FPL VM (`vm.call("method_name")`) and it will either return an AST "Node" object, return null, or throw an exception.
 
-An FPL program does not "pass around" Cmd nodes as arguments and return values. Instead, new Cmds are implicitly added to an internal queue. When a new Cmd is created it may remove some number of subtree Cmds from the tail of the queue and store them as child Cmds before adding itself to the queue.
+An FPL program does not "pass around" nodes as arguments and return values. Instead, new nodes are implicitly added to an internal queue. When a new node is created it may remove some number of subtree nodes from the tail of the queue and store them as child nodes before adding itself to the queue.
 
 
 # Parse Rules
 
-    - top_level_parse_rule [ : <parse-rule-type>]
+    - top_level_parse_rule [ : *ParseRuleType*]
       # code...
 
-    + nested_parse_rule [ : <parse-rule-type>]
+    + nested_parse_rule [ : *ParseRuleType*]
       # code...
 
 Nested rules are automatically linked under the previously defined rule and are automatically called as necessary.
@@ -24,41 +25,41 @@ Parse rule types other than generic ParseRule require a nested rule for the on-p
 Rule Type                       | Example On-Produce    | Example Input      | Example Result
 --------------------------------|-----------------------|--------------------|-----------------------------
 (none)                          |(Same as ParseRule)    |(Same as ParseRule) |(Same as ParseRule)
-ParseRule                       |on "true" -> CmdTrue   |true                |CmdTrue(t)
-PreUnaryParseRule               |on "-" -> CmdNegate    |-5                  |CmdNegate(t,CmdInteger(nested_rule_t2))
-PostUnaryParseRule              |on "!" -> CmdFactorial |-5!                 |CmdFactorial(t,CmdNegate(t2,CmdInteger(t3)))
-BinaryParseRule                 |on "+" -> CmdAdd       |3 + 4 + 5           |CmdAdd( t, CmdAdd(t2,CmdInteger(t3),CmdInteger(t4)), CmdInteger(t5) )
-RightAssociativeBinaryParseRule |on "=" -> CmdAssign    |a = b = c           |CmdAssign( t, CmdAccess(t2), CmdAssign(t3,CmdAccess(t4),CmdAccess(t5)) )
+ParseRule                       |on "true" -> True      |true                |True(t)
+PreUnaryParseRule               |on "-" -> Negate       |-5                  |Negate(t,Integer(nested_rule_t2))
+PostUnaryParseRule              |on "!" -> Factorial    |-5!                 |Factorial(t,Negate(t2,Integer(t3)))
+BinaryParseRule                 |on "+" -> Add          |3 + 4 + 5           |Add( t, Add(t2,Integer(t3),Integer(t4)), Integer(t5) )
+RightAssociativeBinaryParseRule |on "=" -> Assign       |a = b = c           |Assign( t, Access(t2), Assign(t3,Access(t4),Access(t5)) )
 
 ## Statements
 
 Statement                             | Description
 --------------------------------------|--------------------------------------------------------------------
 *identifier*                          | If *identifier* is the name of a rule method, calls that rule. If the name of a variable, reads that variable. Otherwise creates a new command node type and object of that name.
-beginList<br>...<br>createStatements/createList | Any Cmd nodes generated between `beginList` and `createList` or `createStatements` are added to a corresponding CmdList or CmdStatements list.
-create CmdType                        | Creates a Cmd node of the specified CmdType and puts it on the command queue. CmdType does not need to be declared elsewhere.
-create CmdType(property=t.content:Type)| Creates a Cmd node of the specified CmdType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
-create CmdType(alpha,beta)            | (For example) the command pulls two nodes off the command queue and stores them in properties named `alpha` and `beta`. This can be mixed with the `value=t.content:Type` syntax above.
+beginList<br>...<br>createStatements/createList | Any nodes generated between `beginList` and `createList` or `createStatements` are added to a corresponding Nodeist or Statements list.
+create NodeType                       | Creates a node of the specified NodeType and puts it on the command queue. NodeType does not need to be declared elsewhere.
+create NodeType(property=t.content:Type)| Creates a node of the specified NodeType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
+create NodeType(alpha,beta)            | (For example) the command pulls two nodes off the command queue and stores them in properties named `alpha` and `beta`. This can be mixed with the `value=t.content:Type` syntax above.
 createList                            | See `beginList`, above.
-createNull                            | Adds a null Cmd to the command queue.
+createNull                            | Adds a null node to the command queue.
 createStatements                      | See `beginList`, above.
 discardSavedPosition                  | See `savePosition`, below.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>else<br/>&nbsp;&nbsp;...<br/>endIf | Multi-line line `if` statement.
 mustConsume("symbol")                 | Consumes a token of the specified type or else throws an error.
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
-on "token-symbol" -> CmdType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. CmdType declares a new node type and Froley generates source code for it. The CmdType definition automatically has a reference token `t`, which is the token that was consumed by `on "token-symbol"`, and child cmd properties corresponding to the Parse Rule Type. For example, a new Cmd created in a BinaryParseRule on-produce will have properties `left` and `right` (inherited from class `CmdBinary`) that are assigned the appropriate left and right Cmd nodes.
-on "token-symbol" -> CmdType(value=t.content:Int32)  | Creates a new CmdType with an Int32 property named `value` whose value is initialized to `t.content->Int32`. The same principle can be used for String and Real64 values, etc. Use Rogue type names (Int32, String, Real64) in .froley source and the output language generator will translate them to the appropriate type for the target language.
-on TOKEN_TYPE_NAME -> CmdType(...)    | On-produce can use a token type name instead of a symbol.
-on 'c' -> CmdType(...)    | On-produce can use a single-quoted single character as the symbol name.
-on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next Cmd and then arbitrary single-line commands are executed.
+on "token-symbol" -> NodeType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. NodeType declares a new node type and Froley generates source code for it. The NodeType definition automatically has a reference token `t`, which is the token that was consumed by `on "token-symbol"`, and child node properties corresponding to the Parse Rule Type. For example, a new node created in a BinaryParseRule on-produce will have properties `left` and `right` (inherited from class `Binary`) that are assigned the appropriate left and right nodes.
+on "token-symbol" -> NodeType(value=t.content:Int32)  | Creates a new NodeType with an Int32 property named `value` whose value is initialized to `t.content->Int32`. The same principle can be used for String and Real64 values, etc. Use Rogue type names (Int32, String, Real64) in .froley source and the output language generator will translate them to the appropriate type for the target language.
+on TOKEN_TYPE_NAME -> NodeType(...)    | On-produce can use a token type name instead of a symbol.
+on 'c' -> NodeType(...)    | On-produce can use a single-quoted single character as the symbol name.
+on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next node and then arbitrary single-line commands are executed.
 on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
 on "x", y, 'z': ...       | *On-commands* syntax. Equivalent to: `on "x": y; mustConsume('z'); ...`. Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands. Any statements except control structures can be used as the command sequence.
-on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Equivalent to: `on "x": y; mustConsume('z'); produce CmdType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
-onPeek / elseOnPeek | Any `on` or `elseOn` can be `onPeek` or `elseOnPeek` instead. The *peek* variation sets the current token that will be used as the Cmd `t` but does not consume it from the input.
+on "x", y, 'z' -> NodeType(...) | *On-commands-produce* syntax. Equivalent to: `on "x": y; mustConsume('z'); produce NodeType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
+onPeek / elseOnPeek | Any `on` or `elseOn` can be `onPeek` or `elseOnPeek` instead. The *peek* variation sets the current token that will be used as the node's `t` but does not consume it from the input.
 println "message"                     | Prints the given message to the console. Used for debugging.
 println *expression*                  | Prints the result of the given numerical expression.
-produce CmdType(alpha,beta)           | Like `create CmdType...` but automatically returns from the current rule.
+produce NodeType(alpha,beta)           | Like `create NodeType...` but automatically returns from the current rule.
 produceList                           | Like `createList` but automatically returns from the current rule.
 produceNull                           | Like `createNull` but automatically returns from the current rule.
 produceStatements                     | Like `createStatements` but automatically returns from the current role.
@@ -96,28 +97,29 @@ true                                  | Equivalent to integer 1.
 # Simple Parser Example
 Here is the parser from `Demos/Simple/Parser.froley`. It parses basic expressions.
 
+    [parser]
     - expression
 
     + assign : RightAssociativeBinaryParseRule
-      on "=" -> CmdAssign
+      on "=" -> Assign
 
     + add_subtract : BinaryParseRule
-      on "+" -> CmdAdd
-      on "-" -> CmdSubtract
+      on "+" -> Add
+      on "-" -> Subtract
 
     + multiply_divide : BinaryParseRule
-      on "*" -> CmdMultiply
-      on "/" -> CmdDivide
+      on "*" -> Multiply
+      on "/" -> Divide
 
     + power : BinaryParseRule
-      on "^" -> CmdPower
+      on "^" -> Power
 
     + pre_unary : PreUnaryParseRule
-      on "-" -> CmdNegate
+      on "-" -> Negate
 
     + term
-      on IDENTIFIER -> CmdAccess( name=t.content:String )
-      on INTEGER    -> CmdLiteralInt32( value=t.content:Int32 )
+      on IDENTIFIER -> Access( name=t.content:String )
+      on INTEGER    -> LiteralInt32( value=t.content:Int32 )
       on '(', expression, ')': return
       syntaxError
 
