@@ -207,12 +207,7 @@ Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifier
         endIf
     endWhich
 
-    clear buffer
-    collect "Syntax error - unexpected '"
-    ch = peek
-    collect ch
-    collect "'."
-    error buffer
+    syntaxError
 
     <scan_integer>
     while (ch is digit or ch == '_')
