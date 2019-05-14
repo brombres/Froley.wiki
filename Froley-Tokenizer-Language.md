@@ -66,8 +66,6 @@ count = ch                            | Set `count` to the value of `ch`.
 count = pop                           | Pop a value off the stack and store in `count`.
 create *TYPE_NAME*                    | Create a new token and continue execution. In most cases `produce` should be used instead to automatically restart the tokenizer from the top. If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
 discard                               | Alias for `restart` - discards (clears) `buffer` and restarts the program from the current start label.
-error buffer                          | Throw an error using the text in `buffer` as the error message.
-error "*message*"                     | Throw an error using the specified string as the error message.
 goto *label_name*                     | Jump to label.
 halt                                  | Tokenization complete.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
@@ -91,6 +89,9 @@ result = *integer*                    | Set `result` to the given integer value.
 result = ch                           | Set `result` to the value of `ch`.
 result = count                        | Set `result` to the value of `count`.
 return                                | Return from subroutine.
+syntaxError                           | Throws an "unexpected <next-character>" error.
+syntaxError buffer                    | Throw an error using the text in `buffer` as the error message.
+syntaxError "*message*"               | Throw an error using the specified string as the error message.
 trace                                 | Prints debug info.
 which (buffer)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Buffer](#which-buffer).
 which (input)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Input](#which-input).
