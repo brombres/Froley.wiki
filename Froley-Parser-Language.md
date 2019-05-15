@@ -47,6 +47,7 @@ discardPosition                       | See `savePosition`, below.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>else<br/>&nbsp;&nbsp;...<br/>endIf | Multi-line line `if` statement.
 mustConsume("symbol")                 | Consumes a token of the specified type or else throws an error.
+mustConsume(@"*content*")             | Like the preceding `mustConsume` but operates on string content rather than token type.
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
 on "token-symbol" -> NodeType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. NodeType declares a new node type and Froley generates source code for it. The NodeType definition automatically has a reference token `t`, which is the token that was consumed by `on "token-symbol"`, and child node properties corresponding to the Parse Rule Type. For example, a new node created in a BinaryParseRule on-produce will have properties `left` and `right` (inherited from class `Binary`) that are assigned the appropriate left and right nodes.
 on "token-symbol" -> NodeType(value=t.content:Int32)  | Creates a new NodeType with an Int32 property named `value` whose value is initialized to `t.content->Int32`. The same principle can be used for String and Real64 values, etc. Use Rogue type names (Int32, String, Real64) in .froley source and the output language generator will translate them to the appropriate type for the target language.
@@ -85,11 +86,13 @@ Expression                            | Description
 *expression* or *expression*          | Logical OR.
 *expression* == *expression*          | True or false. Relational operators: ==, !=, <, <=, >, >=
 consume(*token-type*)                 | Attempts to read and discard a token with the given type ("symbol" or TYPE_NAME). Evaluates to *true* on success.
+consume(@"*content*")                 | Like the preceding `consume` but operates on string content rather than token type.
 false                                 | Equivalent to integer 0.
 hasAnother                            | True if another token is waiting to be parsed.
 *integer*                             | A literal integer.
 nextHasAttribute(*attribute*)         | True if the next token has the given [attribute].
 nextIs(*token-type*)                  | True if the next token is of a specified type. "symbols" and TYPE_NAMES are allowed.
+nextIs(@"*content*")                  | True if the `content` of the next token matches the given literal string.
 not *expression*                      | Inverts true/false.
 true                                  | Equivalent to integer 1.
 *variable-name*                       | Reads the integer value of the specified variable.
