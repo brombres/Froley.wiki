@@ -43,7 +43,7 @@ create NodeType(alpha,beta)            | (For example) the command pulls two nod
 createList                            | See `beginList`, above.
 createNull                            | Adds a null node to the command queue.
 createStatements                      | See `beginList`, above.
-discardSavedPosition                  | See `savePosition`, below.
+discardPosition                       | See `savePosition`, below.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>else<br/>&nbsp;&nbsp;...<br/>endIf | Multi-line line `if` statement.
 mustConsume("symbol")                 | Consumes a token of the specified type or else throws an error.
@@ -65,7 +65,7 @@ produceNull                           | Like `createNull` but automatically retu
 produceStatements                     | Like `createStatements` but automatically returns from the current role.
 restorePosition                       | See `savePosition`, below.
 return                                | Returns from the given method. Does not affect the command stack. No value can be directly returned.
-savePosition, restorePosition, discardSavedPosition | Stackable token stream save points.
+savePosition, restorePosition, discardPosition | Stackable token stream save points.
 syntaxError                           | Throws an "Unexpected <next-token>" syntax error.
 syntaxError "*message*"               | Throws an error with the given message.
 trace                                 | Prints out the current line number and various state information. Used for debugging.
