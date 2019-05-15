@@ -67,6 +67,7 @@ produceStatements                     | Like `createStatements` but automaticall
 restorePosition                       | See `savePosition`, below.
 return                                | Returns from the given method. Does not affect the command stack. No value can be directly returned.
 savePosition, restorePosition, discardPosition | Stackable token stream save points.
+swap                                  | Swaps the most recent two nodes in the internal node queue.
 syntaxError                           | Throws an "Unexpected <next-token>" syntax error.
 syntaxError "*message*"               | Throws an error with the given message.
 trace                                 | Prints out the current line number and various state information. Used for debugging.
