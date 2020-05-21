@@ -2,9 +2,9 @@
 # Overview
 The `[parser]` section of a `.froley` file contains parser source code written in *Froley Parser Language*. *FPL* is a domain-specific high-level language. It is imperative-procedural but some of its control structures give it an appearance similar to a rule-based language.
 
-A parser program comprises any number of *parse rules* AKA methods. Typical examples include `statements` and `expression` (meaning *parse statements* and *parse expression*). A developer can call any method via an FPL VM (`vm.call("method_name")`) and it will either return an AST "Node" object, return null, or throw an exception.
+A parser program comprises any number of *parse rules* AKA methods. Typical examples include `statements` and `expression` (meaning *parse statements* and *parse expression*). A developer can call any method via an FPL VM (`vm.call("method_name")`) and it will either return an AST "Cmd" object, return null, or throw an exception.
 
-An FPL program does not "pass around" nodes as arguments and return values. Instead, new nodes are implicitly added to an internal queue. When a new node is created it may remove some number of subtree nodes from the tail of the queue and store them as child nodes before adding itself to the queue.
+An FPL program does not "pass around" cmds as arguments and return values. Instead, new cmds are implicitly added to an internal queue. When a new cmd is created it may remove some number of subtree cmds from the tail of the queue and store them as child cmds before adding itself to the queue.
 
 
 # Parse Rules
@@ -35,13 +35,13 @@ RightAssociativeBinaryParseRule |on "=" -> Assign       |a = b = c           |As
 
 Statement                             | Description
 --------------------------------------|--------------------------------------------------------------------
-*identifier*                          | If *identifier* is the name of a rule method, calls that rule. If the name of a variable, reads that variable. Otherwise creates a new command node type and object of that name.
-beginList<br>...<br>createStatements/createList | Any nodes generated between `beginList` and `createList` or `createStatements` are added to a corresponding Nodeist or Statements list.
-create NodeType                       | Creates a node of the specified NodeType and puts it on the command queue. NodeType does not need to be declared elsewhere.
-create NodeType(property=t.content:Type)| Creates a node of the specified NodeType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
-create NodeType(alpha,beta)            | (For example) the command pulls two nodes off the command queue and stores them in properties named `alpha` and `beta`. This can be mixed with the `value=t.content:Type` syntax above.
+*identifier*                          | If *identifier* is the name of a rule method, calls that rule. If the name of a variable, reads that variable. Otherwise creates a new command cmd type and object of that name.
+beginList<br>...<br>createStatements/createList | Any cmds generated between `beginList` and `createList` or `createStatements` are added to a corresponding Cmdist or Statements list.
+create CmdType                       | Creates a cmd of the specified CmdType and puts it on the command queue. CmdType does not need to be declared elsewhere.
+create CmdType(property=t.content:Type)| Creates a cmd of the specified CmdType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
+create CmdType(alpha,beta)            | (For example) the command pulls two cmds off the command queue and stores them in properties named `alpha` and `beta`. This can be mixed with the `value=t.content:Type` syntax above.
 createList                            | See `beginList`, above.
-createNull                            | Adds a null node to the command queue.
+createNull                            | Adds a null cmd to the command queue.
 createStatements                      | See `beginList`, above.
 discardPosition                       | See `savePosition`, below.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
@@ -49,25 +49,25 @@ if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>
 mustConsume("symbol")                 | Consumes a token of the specified type or else throws an error.
 mustConsume(@"*content*")             | Like the preceding `mustConsume` but operates on string content rather than token type.
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
-on "token-symbol" -> NodeType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. NodeType declares a new node type and Froley generates source code for it. The NodeType definition automatically has a reference token `t`, which is the token that was consumed by `on "token-symbol"`, and child node properties corresponding to the Parse Rule Type. For example, a new node created in a BinaryParseRule on-produce will have properties `left` and `right` (inherited from class `Binary`) that are assigned the appropriate left and right nodes.
-on "token-symbol" -> NodeType(value=t.content:Int32)  | Creates a new NodeType with an Int32 property named `value` whose value is initialized to `t.content->Int32`. The same principle can be used for String and Real64 values, etc. Use Rogue type names (Int32, String, Real64) in .froley source and the output language generator will translate them to the appropriate type for the target language.
-on TOKEN_TYPE_NAME -> NodeType(...)    | On-produce can use a token type name instead of a symbol.
-on 'c' -> NodeType(...)    | On-produce can use a single-quoted single character as the symbol name.
-on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next node and then arbitrary single-line commands are executed.
+on "token-symbol" -> CmdType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. CmdType declares a new cmd type and Froley generates source code for it. The CmdType definition automatically has a reference token `t`, which is the token that was consumed by `on "token-symbol"`, and child cmd properties corresponding to the Parse Rule Type. For example, a new cmd created in a BinaryParseRule on-produce will have properties `left` and `right` (inherited from class `Binary`) that are assigned the appropriate left and right cmds.
+on "token-symbol" -> CmdType(value=t.content:Int32)  | Creates a new CmdType with an Int32 property named `value` whose value is initialized to `t.content->Int32`. The same principle can be used for String and Real64 values, etc. Use Rogue type names (Int32, String, Real64) in .froley source and the output language generator will translate them to the appropriate type for the target language.
+on TOKEN_TYPE_NAME -> CmdType(...)    | On-produce can use a token type name instead of a symbol.
+on 'c' -> CmdType(...)    | On-produce can use a single-quoted single character as the symbol name.
+on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next cmd and then arbitrary single-line commands are executed.
 on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
 on "x", y, 'z': ...       | *On-commands* syntax. Equivalent to: `on "x": y; mustConsume('z'); ...`. Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands. Any statements except control structures can be used as the command sequence.
-on "x", y, 'z' -> NodeType(...) | *On-commands-produce* syntax. Equivalent to: `on "x": y; mustConsume('z'); produce NodeType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
-onPeek / elseOnPeek | Any `on` or `elseOn` can be `onPeek` or `elseOnPeek` instead. The *peek* variation sets the current token that will be used as the node's `t` but does not consume it from the input.
+on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Equivalent to: `on "x": y; mustConsume('z'); produce CmdType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
+onPeek / elseOnPeek | Any `on` or `elseOn` can be `onPeek` or `elseOnPeek` instead. The *peek* variation sets the current token that will be used as the cmd's `t` but does not consume it from the input.
 println "message"                     | Prints the given message to the console. Used for debugging.
 println *expression*                  | Prints the result of the given numerical expression.
-produce NodeType(alpha,beta)           | Like `create NodeType...` but automatically returns from the current rule.
+produce CmdType(alpha,beta)           | Like `create CmdType...` but automatically returns from the current rule.
 produceList                           | Like `createList` but automatically returns from the current rule.
 produceNull                           | Like `createNull` but automatically returns from the current rule.
 produceStatements                     | Like `createStatements` but automatically returns from the current role.
 restorePosition                       | See `savePosition`, below.
 return                                | Returns from the given method. Does not affect the command stack. No value can be directly returned.
 savePosition, restorePosition, discardPosition | Stackable token stream save points.
-swap                                  | Swaps the most recent two nodes in the internal node queue.
+swap                                  | Swaps the most recent two cmds in the internal cmd queue.
 syntaxError                           | Throws an "Unexpected <next-token>" syntax error.
 syntaxError "*message*"               | Throws an error with the given message.
 trace                                 | Prints out the current line number and various state information. Used for debugging.
