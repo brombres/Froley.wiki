@@ -93,7 +93,7 @@ syntaxError                           | Throws an "unexpected <next-character>" 
 syntaxError buffer                    | Throw an error using the text in `buffer` as the error message.
 syntaxError "*message*"               | Throw an error using the specified string as the error message.
 trace                                 | Prints debug info.
-which (buffer)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Buffer](#which-buffer).
+which (buffer)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;case ~"*string*": ...<br>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Buffer](#which-buffer).
 which (input)<br/>&nbsp;&nbsp;produceAny [section]<br/>&nbsp;&nbsp;discardAny [section]<br/>&nbsp;&nbsp;case "*string*": ...<br/>&nbsp;&nbsp;case "*string*"<br/>&nbsp;&nbsp;&nbsp;&nbsp;...<br/>&nbsp;&nbsp;others: ...<br/>endWhich | [Which-Input](#which-input).
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
 while (*condition*)<br/>&nbsp;&nbsp;...<br/>endWhile | Multi-line `while` loop.
@@ -131,7 +131,7 @@ The `which (input)` control structure contains any number of `case "<string>"` s
       case "++": produce SYMBOL_PLUS_PLUS
       others: ...
     endWhich
-    
+
 Along with `case` and `others`, a `which` may contain commands `produceAny [section]` and `discardAny [section]`, which are shorthand for producing or discarding each token type defined in the given section.
 
 For example, given the following `[symbols]` section:
@@ -146,11 +146,15 @@ The following *which-input* is equivalent to the one above:
       produceAny [symbols]
       others: ...
     endWhich
-    
- ## Which-Buffer
- 
- `which (buffer)` is very similar to `which (input)` with two differences: 1) the input comes from the characters already collected in `buffer`, and 2) only complete matches are allowed, where the `case` string completely matches the content of `buffer`.
- 
+
+## Which-Buffer
+
+`which (buffer)` is very similar to `which (input)` with three differences:
+
+1. The input comes from the characters already collected in `buffer`
+2. Only complete matches are allowed, where the `case` string completely matches the content of `buffer`.
+3. A `case ~"..."` variation is available that performs a case-insensitive match.
+
 # Simple Tokenizer Example
 Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifiers, integers, and the set of symbols `()=+-*/^`.
 
