@@ -45,14 +45,11 @@ ch = peek                             | Sets ch to be the next input character w
 ch = peek(*lookahead*)                | Peek any number of characters ahead, where a lookahead of 0 is the next available character.
 ch = peek(@*varname*)                 | Peek `varname` number of characters ahead.
 ch = read                             | Read the next character of input.
-ch = scanDigits *min*..*max*          | Attempt to parse a number with between _min_ and _max_ base-10 digits, setting `result` to indicate success.
-ch = scanDigits *min*..*max* base *b* | Attempt to parse a number with between _min_ and _max_ base-<i>b</i> digits, setting `result` to indicate success.
-ch = scanDigits *n*                   | Attempt to parse a number with exactly _n_ base-10 digits, setting `result` to indicate success.
-ch = scanDigits *n* base *b*          | Attempt to parse a number with exactly _n_ base-<i>b</i> digits, setting `result` to indicate success.
 clear buffer                          | Clear `buffer`.
 collect "*string*"                    | Add the specified string to `buffer`.
 collect *character*                   | Add the specified character to `buffer`.
 collect ch                            | Add the character code `ch` to `buffer`.
+custom  "operation-name"              | Calls an overloadable method in the generated framework to perform a custom operation.
 @*varname* += *integer*               | Adds the given integer to the specified variable.
 @*varname* += @*varname*              | Adds the righthand variable to the lefthand variable.
 @*varname* -= *integer*               | Subtract the given integer from the specified variable.
@@ -100,20 +97,16 @@ Expression                            | Description
 hasAnother                            | Evaluates to *true* if another input character is available.
 consume(*character*)                  | Read and discard the specified character if possible; *true* on success.
 consume(*string*)                     | Read and discard the specified string of characters if possible; *true* on success. No characters are removed if there is not a full match.
-scanIdentifier                        | Clear `buffer` and attempt to parse an identifier using VM-defined syntax; *true* on success.
 buffer == *string*                    | Compare `buffer` to an arbitrary string. Operator can be ==, !=, <, <=, >, or >=.
 ch == *character-or-integer*          | Compare `ch` with a character such as `'A'` or an integer such as `65`; operator can be ==, !=, <, <=, >, or >=.
 @*varname* == *character-or-integer*  | Compare a variable with a character such as `'A'` or an integer such as `65`; operator can be ==, !=, <, <=, >, or >=.
 *operand* and *operand*               | Perform logical **and** on operands. May be chained. If `and` is used then `or` cannot be used.
 *operand* or *operand*                | Perform logical **or** on operands. May be chained. If `or` is used then `and` cannot be used
 *condition*                           | One or more subroutine calls or comparisons joined with either `and` or `or` but not both.
-ch is digit                           | *True* if `ch` is a base 10 digit 0..9.
-ch is digit base *b*                  | *True* if `ch` is a base *b* digit.
-ch is not digit                       | *True* if `ch` is not a base 10 digit 0..9.
-ch is not digit base *b*              | *True* if `ch` is not a base *b* digit.
-ch is letter                          | *True* if `ch` is a letter a..z or A..Z.
-ch is not letter                      | *True* if `ch` is not a letter a..z or A..Z.
+ch is 'a'..'z'                        | *True* if `ch` is within the given range (can be 'a'..'z', '0'..'9' etc.).
+ch is not 'a'..'z'                    | *True* if `ch` is outside the given range (can be 'a'..'z', '0'..'9' etc.).
 nextIs(*character*)                   | *True* if the next character is the specified character.
+nextIs(*low* .. *high*)               | *True* if the next character fallse within the specified range.
 modeIs(*label-name*)                  | *True* if the specified mode is the current mode (see `mode *label-name*`).
 
 ## Which-Input
