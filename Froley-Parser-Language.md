@@ -36,13 +36,15 @@ RightAssociativeBinaryParseRule |on "=" -> Assign       |a = b = c           |As
 Statement                             | Description
 --------------------------------------|--------------------------------------------------------------------
 *identifier*                          | If *identifier* is the name of a rule method, calls that rule. If the name of a variable, reads that variable. Otherwise creates a new command cmd type and object of that name.
-beginList<br>...<br>createStatements/createList | Any cmds generated between `beginList` and `createList` or `createStatements` are added to a corresponding Cmdist or Statements list.
+beginList<br>...<br>createList/produceList | Any cmds generated between `beginList` and `createList [ListType]` or `produceList [ListType]` are added to a corresponding CmdList or extended CmdList of the specified extended type.
 create CmdType                       | Creates a cmd of the specified CmdType and puts it on the command queue. CmdType does not need to be declared elsewhere.
 create CmdType(property=t.content:Type)| Creates a cmd of the specified CmdType and puts it on the command queue. The command has a property `property` of type `Type` which is initialized by `t.content->Type`. For example: `value=t.content:String` or `value=t.content:Real64`.
 create CmdType(alpha,beta)            | (For example) the command pulls two cmds off the command queue and stores them in properties named `alpha` and `beta`. This can be mixed with the `value=t.content:Type` syntax above.
-createList                            | See `beginList`, above.
+create CmdType(name=Identifier.value:String)     | (For example) the command pulls a cmd off the command queue, reinterprets it as type `Identifier`, retrieves its `value` property, and stores it in String property called `name`. This arg style can be mixed with the above two styles.
+createList                            | Creates a CmdList out of collected Cmd nodes. See `beginList`, above.
+createList *ListType*                 | Creates a *ListType* which extends CmdList. See `beginList`, above.
 createNull                            | Adds a null cmd to the command queue.
-createStatements                      | See `beginList`, above.
+discardList                           | Discards the current list being collected and returns from the current rule.
 discardPosition                       | See `savePosition`, below.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>else<br/>&nbsp;&nbsp;...<br/>endIf | Multi-line line `if` statement.
@@ -55,15 +57,15 @@ on TOKEN_TYPE_NAME -> CmdType(...)    | On-produce can use a token type name ins
 on 'c' -> CmdType(...)    | On-produce can use a single-quoted single character as the symbol name.
 on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next cmd and then arbitrary single-line commands are executed.
 on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
-on "x", y, 'z': ...       | *On-commands* syntax. Equivalent to: `on "x": y; mustConsume('z'); ...`. Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands. Any statements except control structures can be used as the command sequence.
-on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Equivalent to: `on "x": y; mustConsume('z'); produce CmdType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
+on "x", y, 'z': ...       | *On-commands* syntax. Non-quoted identifiers are considered parse rules to execute. Quoted identifiers are token types that must be consumed. Any number of identifiers may be used in this way. In this case equivalent to: `on "x": y; mustConsume('z'); ...`. Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands. Any statements except control structures can be used as the command sequence. Single line only.
+on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Similar to the above. In this case equivalent to: `on "x": y; mustConsume('z'); produce CmdType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
 onPeek / elseOnPeek | Any `on` or `elseOn` can be `onPeek` or `elseOnPeek` instead. The *peek* variation sets the current token that will be used as the cmd's `t` but does not consume it from the input.
 println "message"                     | Prints the given message to the console. Used for debugging.
 println *expression*                  | Prints the result of the given numerical expression.
 produce CmdType(alpha,beta)           | Like `create CmdType...` but automatically returns from the current rule.
 produceList                           | Like `createList` but automatically returns from the current rule.
+produceList *ListType*                | Like `createList` but automatically returns from the current rule.
 produceNull                           | Like `createNull` but automatically returns from the current rule.
-produceStatements                     | Like `createStatements` but automatically returns from the current role.
 restorePosition                       | See `savePosition`, below.
 return                                | Returns from the given method. Does not affect the command stack. No value can be directly returned.
 savePosition, restorePosition, discardPosition | Stackable token stream save points.
