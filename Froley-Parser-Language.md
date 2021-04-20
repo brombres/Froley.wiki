@@ -20,16 +20,16 @@ Nested rules are automatically linked under the previously defined rule and are 
 # Parse Rule Types
 *Parse Rule Type* declarations determine certain automatic calls made during the method as well as the behavior of the `on...->` (*on-produce*) operator. On-produce acts on a token, already-parsed commands, and nested rules to produce a new command.
 
-Parse rule types other than generic ParseRule require a nested rule for the on-produce operator to work. A parse rule automatically returns if an on-produce is matched. If control reaches the bottom of a parse rule without exiting due to an on-produce or `return`, then a nested parse rule is automatically called if it exists or else the method returns. Every parse rule can contain arbitrary commands in addition to on-produce statements.
+Parse rule types other than generic Rule require a nested rule for the on-produce operator to work. A parse rule automatically returns if an on-produce is matched. If control reaches the bottom of a parse rule without exiting due to an on-produce or `return`, then a nested parse rule is automatically called if it exists or else the method returns. Every parse rule can contain arbitrary commands in addition to on-produce statements.
 
-Rule Type                       | Example On-Produce    | Example Input      | Example Result
---------------------------------|-----------------------|--------------------|-----------------------------
-(none)                          |(Same as ParseRule)    |(Same as ParseRule) |(Same as ParseRule)
-ParseRule                       |on "true" -> True      |true                |True(t)
-PreUnaryParseRule               |on "-" -> Negate       |-5                  |Negate(t,Integer(nested_rule_t2))
-PostUnaryParseRule              |on "!" -> Factorial    |-5!                 |Factorial(t,Negate(t2,Integer(t3)))
-BinaryParseRule                 |on "+" -> Add          |3 + 4 + 5           |Add( t, Add(t2,Integer(t3),Integer(t4)), Integer(t5) )
-RightAssociativeBinaryParseRule |on "=" -> Assign       |a = b = c           |Assign( t, Access(t2), Assign(t3,Access(t4),Access(t5)) )
+Rule Type     | Example On-Produce    | Example Input      | Example Result
+--------------|-----------------------|--------------------|-----------------------------
+(none)        |(Same as Rule)         |(Same as Rule)      |(Same as Rule)
+Rule          |on "true" -> True      |true                |True(t)
+PreUnary      |on "-" -> Negate       |-5                  |Negate(t,Integer(nested_rule_t2))
+PostUnary     |on "!" -> Factorial    |-5!                 |Factorial(t,Negate(t2,Integer(t3)))
+Binary        |on "+" -> Add          |3 + 4 + 5           |Add( t, Add(t2,Integer(t3),Integer(t4)), Integer(t5) )
+RightBinary   |on "=" -> Assign       |a = b = c           |Assign( t, Access(t2), Assign(t3,Access(t4),Access(t5)) )
 
 ## Statements
 
@@ -44,6 +44,7 @@ create CmdType(name=Identifier.value:String)     | (For example) the command pul
 createList                            | Creates a CmdList out of collected Cmd nodes. See `beginList`, above.
 createList *ListType*                 | Creates a *ListType* which extends CmdList. See `beginList`, above.
 createNull                            | Adds a null cmd to the command queue.
+custom  "operation-name"              | Calls an overloadable method in the generated framework to perform a custom operation.
 discardList                           | Discards the current list being collected and returns from the current rule.
 discardPosition                       | See `savePosition`, below.
 if (*condition*) ...<br/>elseIf (*condition*) ...<br/>else ... | Single line `if` statement; separate multiple commands with `;`.
@@ -51,14 +52,14 @@ if (*condition*)<br/>&nbsp;&nbsp;...<br/>elseIf (*condition*)<br/>&nbsp;...<br/>
 mustConsume("symbol")                 | Consumes a token of the specified type or else throws an error.
 mustConsume(@"*content*")             | Like the preceding `mustConsume` but operates on string content rather than token type.
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
-on "token-symbol" -> CmdType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. CmdType declares a new cmd type and Froley generates source code for it. The CmdType definition automatically has a reference token `t`, which is the token that was consumed by `on "token-symbol"`, and child cmd properties corresponding to the Parse Rule Type. For example, a new cmd created in a BinaryParseRule on-produce will have properties `left` and `right` (inherited from class `Binary`) that are assigned the appropriate left and right cmds.
+on "token-symbol" -> CmdType          | A tokenizer [token definition](.froley-Files#Token-Definitions) must define "token-symbol" and the tokenizer must produce it. CmdType declares a new cmd type and Froley generates source code for it. The CmdType definition automatically has a reference token `t`, which is the token that was consumed by `on "token-symbol"`, and child cmd properties corresponding to the Parse Rule Type. For example, a new cmd created in a Binary parse rule on-produce will have properties `left` and `right` (inherited from class `Binary`) that are assigned the appropriate left and right cmds.
 on "token-symbol" -> CmdType(value=t.content:Int32)  | Creates a new CmdType with an Int32 property named `value` whose value is initialized to `t.content->Int32`. The same principle can be used for String and Real64 values, etc. Use Rogue type names (Int32, String, Real64) in .froley source and the output language generator will translate them to the appropriate type for the target language.
 on TOKEN_TYPE_NAME -> CmdType(...)    | On-produce can use a token type name instead of a symbol.
 on 'c' -> CmdType(...)    | On-produce can use a single-quoted single character as the symbol name.
 on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next cmd and then arbitrary single-line commands are executed.
 on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
 on "x", y, 'z': ...       | *On-commands* syntax. Non-quoted identifiers are considered parse rules to execute. Quoted identifiers are token types that must be consumed. Any number of identifiers may be used in this way. In this case equivalent to: `on "x": y; mustConsume('z'); ...`. Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands. Any statements except control structures can be used as the command sequence. Single line only.
-on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Similar to the above. In this case equivalent to: `on "x": y; mustConsume('z'); produce CmdType(...)`. Can only be used in a general ParseRule (not BinaryParseRule etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
+on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Similar to the above. In this case equivalent to: `on "x": y; mustConsume('z'); produce CmdType(...)`. Can only be used in a general parse Rule (not Binary etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
 onPeek / elseOnPeek | Any `on` or `elseOn` can be `onPeek` or `elseOnPeek` instead. The *peek* variation sets the current token that will be used as the cmd's `t` but does not consume it from the input.
 println "message"                     | Prints the given message to the console. Used for debugging.
 println *expression*                  | Prints the result of the given numerical expression.
@@ -106,21 +107,21 @@ Here is the parser from `Demos/Simple/Parser.froley`. It parses basic expression
     [parser]
     - expression
 
-    + assign : RightAssociativeBinaryParseRule
+    + assign : RightBinary
       on "=" -> Assign
 
-    + add_subtract : BinaryParseRule
+    + add_subtract : Binary
       on "+" -> Add
       on "-" -> Subtract
 
-    + multiply_divide : BinaryParseRule
+    + multiply_divide : Binary
       on "*" -> Multiply
       on "/" -> Divide
 
-    + power : BinaryParseRule
+    + power : Binary
       on "^" -> Power
 
-    + pre_unary : PreUnaryParseRule
+    + pre_unary : PreUnary
       on "-" -> Negate
 
     + term
