@@ -58,8 +58,8 @@ on TOKEN_TYPE_NAME -> CmdType(...)    | On-produce can use a token type name ins
 on 'c' -> CmdType(...)    | On-produce can use a single-quoted single character as the symbol name.
 on "symbol": ...          | If the specified token is consumed it is set to be the reference token `t` for the next cmd and then arbitrary single-line commands are executed.
 on "symbol"<br>&nbsp;&nbsp;...<br>elseOn "sym2"<br>&nbsp;&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endOn| Multi-line `on` control structure.
-on "x", y, 'z': ...       | *On-commands* syntax. Non-quoted identifiers are considered parse rules to execute. Quoted identifiers are token types that must be consumed. Any number of identifiers may be used in this way. In this case equivalent to: `on "x": y; mustConsume('z'); ...`. Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands. Any statements except control structures can be used as the command sequence. Single line only.
-on "x", y, 'z' -> CmdType(...) | *On-commands-produce* syntax. Similar to the above. In this case equivalent to: `on "x": y; mustConsume('z'); produce CmdType(...)`. Can only be used in a general parse Rule (not Binary etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
+on "x" y 'z': ...<br>on "x", y, 'z'       | *On-commands* syntax. Non-quoted identifiers are considered parse rules to execute. Quoted identifiers are token types that must be consumed. Any number of identifiers may be used in this way. In this case equivalent to: `on "x": y; mustConsume('z'); ...`. Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands. Any statements except control structures can be used as the command sequence. Single line only.
+on "x" y 'z' -> CmdType(...) | *On-commands-produce* syntax. Similar to the above. In this case equivalent to: `on "x": y; mustConsume('z'); produce CmdType(...)`. Can only be used in a general parse Rule (not Binary etc.). Note: the parser only checks for the presence of the first symbol to begin executing the other parse commands.
 onPeek / elseOnPeek | Any `on` or `elseOn` can be `onPeek` or `elseOnPeek` instead. The *peek* variation sets the current token that will be used as the cmd's `t` but does not consume it from the input.
 println "message"                     | Prints the given message to the console. Used for debugging.
 println *expression*                  | Prints the result of the given numerical expression.
@@ -127,6 +127,6 @@ Here is the parser from `Demos/Simple/Parser.froley`. It parses basic expression
     + term
       on IDENTIFIER -> Access( name=t.content:String )
       on INTEGER    -> LiteralInt32( value=t.content:Int32 )
-      on '(', expression, ')': return
+      on '(' expression ')': return
       syntaxError
 
