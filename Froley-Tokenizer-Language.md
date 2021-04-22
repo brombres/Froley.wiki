@@ -38,8 +38,8 @@ As a mnemonic to help keep them straight, start labels (`- label`) are entry poi
 
 Statement                             | Description
 --------------------------------------|--------------------------------------------------------------------
-- *label-name*                        | Define a global start label that can dynamically become the program start point via `mode`.
-+ *label-name*                        | Define a local label that can be internally called by name or jumped to with `goto`.
+\- *label-name*                       | Define a global start label that can dynamically become the program start point via `mode`.
+\+ *label-name*                       | Define a local label that can be internally called by name or jumped to with `goto`.
 *label-name*                          | Call subroutine at the specified label. Can be used as either a statement or an expression.
 ch = *integer*                        | Set `ch` to the given integer value.
 ch = @*varname*                       | Set `ch` to the value of variable `varname`.
