@@ -63,7 +63,7 @@ mustConsume(*character*)              | Throws an error if unable to consume the
 mode *label_name*                     | Change start label.
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
 produce *TYPE_NAME*                   | Create a new token and restart program (use `create` to avoid restarting). If the token type has attribute [content] then `buffer->String` is assigned as the token `content`.
-restart                               | Clears `buffer` and restarts program from current start label.
+restart                               | Clears `buffer` and restarts program from current start label. To avoid clearing the buffer use `goto` instead.
 restart *label_name*                  | Clears `buffer` and restarts program from specified start label.
 result = *integer*                    | Set `result` to the given integer value.
 result = ch                           | Set `result` to the value of `ch`.
