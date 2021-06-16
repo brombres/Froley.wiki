@@ -9,10 +9,10 @@ An FPL program does not "pass around" cmds as arguments and return values. Inste
 
 # Parse Rules
 
-    - top_level_parse_rule [ : *ParseRuleType*]
+    + top_level_parse_rule [ : *ParseRuleType*]
       # code...
 
-    + nested_parse_rule [ : *ParseRuleType*]
+    - nested_parse_rule [ : *ParseRuleType*]
       # code...
 
 Nested rules are automatically linked under the previously defined rule and are automatically called as necessary.
@@ -105,26 +105,26 @@ true                                  | Equivalent to integer 1.
 Here is the parser from `Demos/Simple/Parser.froley`. It parses basic expressions.
 
     [parser]
-    - expression
+    + expression
 
-    + assign : RightBinary
+    - assign : RightBinary
       on "=" -> Assign
 
-    + add_subtract : Binary
+    - add_subtract : Binary
       on "+" -> Add
       on "-" -> Subtract
 
-    + multiply_divide : Binary
+    - multiply_divide : Binary
       on "*" -> Multiply
       on "/" -> Divide
 
-    + power : Binary
+    - power : Binary
       on "^" -> Power
 
-    + pre_unary : PreUnary
+    - pre_unary : PreUnary
       on "-" -> Negate
 
-    + term
+    - term
       on IDENTIFIER -> Access( name=t.content:String )
       on INTEGER    -> LiteralInt32( value=t.content:Int32 )
       on '(' expression ')': return

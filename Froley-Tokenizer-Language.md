@@ -27,11 +27,9 @@ start_ip |Int32         | Implicit | The IP of the current Start Label.
 Arbitrary Int32 variables can be accessed with the syntax `@varname`. They are implicitly created as they are used and they are initialized to zero. They have global scope. Under the hood variables become indices into an `Int32[]` lookup table. Variables maintain their value across calls into the tokenizer; they are only reset to zero when a new file is opened. The operations that can be performed on variables are shown in the tables below on the entries with `@varname`.
 
 ## Labels
-Standard "local" *labels* are defined with a leading plus sign: `+ label`. They can be used as a subroutine call or a `goto` target.
+Standard "local" *labels* are defined with a leading minus sign: `- label`. They can be used as a subroutine call or a `goto` target.
 
-Global *start labels* are defined with a leading minus sign: `- label`. They act like regular labels and can also be used as entry points into the tokenizer program, which can effectively be used to put the tokenizer into different *modes* or states. The active start label can be dynamically changed, either externally in the VM or internally using the `mode` command.
-
-As a mnemonic to help keep them straight, start labels (`- label`) are entry points that "start from nothing" and local labels designate subroutines that "add on" to provide additional helper functionality.
+Global *start labels* are defined with a leading plus sign: `+ label`. They act like regular labels and can also be used as entry points into the tokenizer program, which can effectively be used to put the tokenizer into different *modes* or states. The active start label can be dynamically changed, either externally in the VM or internally using the `mode` command.
 
 
 ## Statements
@@ -147,13 +145,13 @@ Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifier
     TAB   '\t'
     EOL   '\n'
     CR    '\r'
-    
+
     [tokens]
     IDENTIFIER identifier [content]
     INTEGER    integer    [content]
-    
+
     [keywords]
-    
+
     [symbols]
     SYMBOL_ASTERISK             *
     SYMBOL_CARET                ^
@@ -163,19 +161,19 @@ Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifier
     SYMBOL_OPEN_PAREN           (
     SYMBOL_PLUS                 +
     SYMBOL_SLASH                /
-    
+
     [tokenizer]
-    - tokenize
+    + tokenize
       which (input)
         discardAny [whitespace]
       endWhich
-    
-    + whitespace_consumed
+
+    - whitespace_consumed
       markSourcePosition
       if (not hasAnother) halt
-    
+
       scan_identifier
-    
+
       which (input)
         produceAny [symbols]
         case '#'
@@ -190,10 +188,10 @@ Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifier
             produce INTEGER
           endIf
       endWhich
-    
+
       syntaxError
-    
-    + scan_identifier
+
+    - scan_identifier
       ch = peek
       if (ch is 'a'..'z' or ch is 'A'..'Z' or ch == '_')
         clear buffer
@@ -202,15 +200,15 @@ Here is the tokenizer from `Demos/Simple/Simple.froley`. It tokenizes identifier
           collect ch
           ch = peek
         endWhile
-    
+
         which (buffer)
           produceAny [keywords]
           others: produce IDENTIFIER
         endWhich
       endIf
       return
-    
-    + scan_integer
+
+    - scan_integer
       while (ch is '0'..'9' or ch == '_')
         ch = read
         if (ch != '_') collect ch
