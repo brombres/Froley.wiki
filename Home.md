@@ -18,7 +18,7 @@ There are four types of comments in Froley:
 
 A `.froley` file is comprised of three sections:
 
-- [tokens](Token Type Definitions)
-- [scanner](Scanner Command Reference)
-- [parser](Parser Command Reference)
+- [tokens](Token-Type-Definitions)
+- [scanner](Scanner-Command-Reference)
+- [parser](Parser-Command-Reference)
 
