@@ -12,7 +12,7 @@ The topmost routine is the **start routine**. The Scanner framework repeatedly c
 
 Routines cannot accept arguments or return values (use global variables if needed).
 
-Routines must `return` at the end or else execution will continue to the next routine.
+Scanner routines must `return` at the end or else execution will continue to the next routine.
 
 Any tokens created or produced are added to a **token queue**, which then becomes the input for the [Parser](Parser Command Reference).
 
@@ -37,6 +37,8 @@ buffer | The internal **scan buffer**. `scan()` and `collect()` commands automat
     "abc"  # a String
     'a'    # a Character
     123    # an Integer
+    true   # Logical true
+    false  # Logical false
 
 Strings and Characters are mostly interchangeable. The only caveat is if the initial value of a variable is a Character, it will not be able to later store a String.
 
@@ -78,7 +80,7 @@ println *arg1* [*arg2*...]            | Prints one or more expressions followed 
 produce *TOKEN_NAME*<br>produce *"symbol"* | `create`s a Token and then restarts the Scanner from the **start routine**.
 restart<br>restart *routine-name*     | Restarts the Scanner from the **start routine**. A new **start routine** can optionally be specified.
 restorePosition                       | Rewinds the input to the point of the most recent `savePosition`.
-return                                | Returns from the current routine. If execution reaches the end of a routine and there is not `return`, execution continues on into the next routine.
+return                                | Returns from the current routine. If execution reaches the end of a scanner routine and there is not `return`, execution continues on into the next routine.
 savePosition                          | Saves the current input position (line and column, etc.) to be either rewound to with `restorePosition` or else discarded with `discardPosition`.
 syntaxError<br>syntaxError *"message"* | Throws a CompileError with either a default "unexpected input" message or a custom message.
 
@@ -88,29 +90,38 @@ Control Structure                     | Description
 --------------------------------------|--------------------------------------------------------------------
 if (*condition*) ...<br>elseIf (*condition*) ...<br>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br>&nbsp;&nbsp;...<br>elseIf (*condition*)<br>&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endIf | Multi-line line `if` statement.
-match buffer<br>&nbsp;&nbsp;produceAny [section]<br>&nbsp;&nbsp;case "*string*": ...<br>&nbsp;&nbsp;case "*string*"<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;case ~"*string*": ...<br>&nbsp;&nbsp;others: ...<br>endMatch | [Match-Buffer](#match-buffer).
+match buffer<br>&nbsp;&nbsp;produceAny [section]<br>&nbsp;&nbsp;case "*string*": ...<br>&nbsp;&nbsp;case "*string*"<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;others: ...<br>endMatch | [Match-Buffer](#match-buffer).
 match input<br>&nbsp;&nbsp;produceAny [section]<br>&nbsp;&nbsp;case "*string*": ...<br>&nbsp;&nbsp;case "*string*"<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;others: ...<br>endMatch | [Match-Input](#match-input).
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
 while (*condition*)<br>&nbsp;&nbsp;...<br>endWhile | Multi-line `while` loop.
 
 # Expressions
 
-These expressions are used as conditions for `if` or `while`. They can also be used as standalone statements.
+Expressions result in a value that can be used as a condition for `if` or `while`. They can also be used as standalone statements.
+
+## Operators
+
+Operator                | Description
+------------------------|----------------------------------------------------
+( *expression* )        | Standard precedence operator.
+{ *pattern-sequence* }  | A pattern sequence - see [Patterns](#patterns).
+[ *pattern-set* ]       | A pattern character set element - see [Patterns](#patterns).
++, -, \*, /, ^          | Add, subtract, multiply, divide, power.
+==, !=, <=, >=, <, >    | Comparison Operators
+not                     | Logical `not` - `if (not hasAnother) ...`.
+and, or                 | Logical AND and OR. `if (hasAnother and nextIs(';')) ...`.
+
+## Terms
 
 Expression                            | Description
 --------------------------------------|--------------------------------------------------------------------
-( *expression* )                      | Standard precedence operator.
-{ *pattern-sequence* }                | A pattern sequence - see [Patterns](#patterns).
-[ *pattern-set* ]                     | A pattern character set element - see [Patterns](#patterns).
 buffer                                | The current string contents of the **scan buffer** - see [Variables](#variables).
 consume(*'character'*)<br>consume(*"string"*)<br>consume(*{pattern}*) | Read and discard the specified sequence if possible; evaluates to `true` on success. No characters are removed if there is not a full match.
-false                                 | Logical `false`.
 hasAnother                            | Evaluates to `true` if another input character is available.
 nextIs(*'character'*)<br>nextIs(*"string"*)<br>nextIs(*{pattern}*) | Evaluates to `true` if the next available input matches the specified sequence.
 peek<br>peek(*lookahead-count*)       | Returns the next character or the Nth next character, where `peek(0)` == `peek`.
-read                                  | Reads and returns the next input character.
+read                                  | Reads the next input character.
 scan(*'character'*)<br>scan(*"string"*)<br>scan(*{pattern}*) | Works like `consume` but additionally puts the consumed sequence into the **scan buffer**.
-true                                  | Logical `true`.
 
 ## Match-Input
 
@@ -148,7 +159,7 @@ Also note that any string variable can be used in place of `buffer`.
 
 # Example
 
-From the [Simple][https://github.com/AbePralle/Froley/Examples/03-Simple-Scanner/Source/Simple.froley) scanner example.
+From the [Simple-Scanner](https://github.com/AbePralle/Froley/Examples/03-Simple-Scanner/Source/Simple.froley) scanner example.
 
     --------------------------------------------------------------------------------
     scanner
