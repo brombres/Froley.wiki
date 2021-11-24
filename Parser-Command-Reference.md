@@ -18,8 +18,9 @@ Parser routines automatically `return` at the end if no explicit `return` comman
 
 # Variables
 
-    x = "creating a global variable called x"
-    if (consume(x)) ...
+    count = 0
+    if (consume('{')) ++count
+    ...
 
 - Variables are created simply by assigning a value to a name.
 - All variables are global variables (accessible to all Parser routines).
@@ -115,3 +116,61 @@ read                                  | Reads the next input token.
 # Example
 
 From the [Simple-Parser](https://github.com/AbePralle/Froley/Examples/04-Simple-Parser/Source/Simple.froley) scanner example.
+
+    --------------------------------------------------------------------------------
+    parser
+    --------------------------------------------------------------------------------
+    - statements
+      consume_eols
+
+      beginList
+        while (hasAnother)
+          on "println"
+            arg_list
+            create Println(args)
+          elseOthers
+            expression
+          endOn
+          consume_eols
+        endWhile
+      produceList Statements
+
+    - consume_eols
+      while (consume(EOL)) noAction
+
+    - arg_list
+      beginList
+        while (hasAnother and not nextIs(EOL))
+          expression
+        endWhile
+      produceList
+
+    - expression
+      assign
+
+    - assign [rightBinary]
+      on "=" -> Assign
+
+    - add_subtract [binary]
+      on "+" -> Add
+      on "-" -> Subtract
+
+    - multiply_divide [binary]
+      on "*" -> Multiply
+      on "/" -> Divide
+
+    - power [binary]
+      on "^" -> Power
+
+    - factorial [postUnary]
+      on "!" -> Factorial
+
+    - negate [preUnary]
+      on "-" -> Negate
+
+    - term
+      on '(' expression ')': return
+      on IDENTIFIER -> Access(name=content)
+      on NUMBER     -> Number(value=content:Real)
+      on STRING     -> LiteralString(value=content)
+      syntaxError
