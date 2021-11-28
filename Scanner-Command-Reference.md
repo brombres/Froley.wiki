@@ -116,6 +116,7 @@ and, or                 | Logical AND and OR. `if (hasAnother and nextIs(';')) .
 Expression                            | Description
 --------------------------------------|--------------------------------------------------------------------
 buffer                                | The current string contents of the **scan buffer** - see [Variables](#variables).
+Character(*integer*)                  | Create a Character using an integer character code - `Character(10)` is equivalent to `\n`.
 consume(*'character'*)<br>consume(*"string"*)<br>consume(*{pattern}*) | Read and discard the specified sequence if possible; evaluates to `true` on success. No characters are removed if there is not a full match.
 hasAnother                            | Evaluates to `true` if another input character is available.
 nextIs(*'character'*)<br>nextIs(*"string"*)<br>nextIs(*{pattern}*) | Evaluates to `true` if the next available input matches the specified sequence.
