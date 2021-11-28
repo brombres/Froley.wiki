@@ -119,6 +119,7 @@ buffer                                | The current string contents of the **sca
 Character(*integer*)                  | Create a Character using an integer character code - `Character(10)` is equivalent to `\n`.
 consume(*'character'*)<br>consume(*"string"*)<br>consume(*{pattern}*) | Read and discard the specified sequence if possible; evaluates to `true` on success. No characters are removed if there is not a full match.
 hasAnother                            | Evaluates to `true` if another input character is available.
+Integer(*character*)                  | Converts a character into its Integer character code. `Integer('A')` is `65`.
 nextIs(*'character'*)<br>nextIs(*"string"*)<br>nextIs(*{pattern}*) | Evaluates to `true` if the next available input matches the specified sequence.
 peek<br>peek(*lookahead-count*)       | Returns the next character or the Nth next character, where `peek(0)` == `peek`.
 read                                  | Reads the next input character.
