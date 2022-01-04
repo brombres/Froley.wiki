@@ -75,7 +75,7 @@ Control Structure                     | Description
 --------------------------------------|--------------------------------------------------------------------
 if (*condition*) ...<br>elseIf (*condition*) ...<br>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br>&nbsp;&nbsp;...<br>elseIf (*condition*)<br>&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endIf | Multi-line line `if` statement.
-on *token-type*<br>&nbsp;&nbsp;...<br>elseOn *token-type*<br>&nbsp;&nbsp;...<br>elseOthers<br>&nbsp;&nbsp;...<br>endOn<br> | Attempts to read a token of the specified type. If successful, makes it the **current token** that is stored with any new Cmd node created within the `on` block. If the token type doesn't match the next token, the optional `elseOn` blocks are checked and so forth.
+on *token-type*<br>&nbsp;&nbsp;...<br>elseOn *token-type*<br>&nbsp;&nbsp;...<br>elseOnOthers<br>&nbsp;&nbsp;...<br>endOn<br> | Attempts to read a token of the specified type. If successful, makes it the **current token** that is stored with any new Cmd node created within the `on` block. If the token type doesn't match the next token, the optional `elseOn` blocks are checked and so forth.
 on *token-type* *additional-terms* -> *NodeType(...)* | `on-produce` is a shorthand version of `on` that allows a list of additional routine calls and token types to be specified after the initial token type. The `on` performs a matching decision on the first token type and then treats the remaining parse terms as "must-reads". For example, `on '(' expression ')' -> Expression(operand)` is equivalent to:<br><br>on '('<br>&nbsp;&nbsp;expression<br>&nbsp;&nbsp;expression<br>&nbsp;&nbsp;mustConsume(')')<br>produce Expression(operand)<br>endOn
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
 while (*condition*)<br>&nbsp;&nbsp;...<br>endWhile | Multi-line `while` loop.
@@ -128,7 +128,7 @@ From the [Simple-Parser](https://github.com/AbePralle/Froley/Examples/04-Simple-
           on "println"
             arg_list
             create Println(args)
-          elseOthers
+          elseOnOthers
             expression
           endOn
           consume_eols
