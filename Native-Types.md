@@ -14,7 +14,7 @@
 - Native type properties are copied but not `.cloned()` in copy constructors.
 
 # Example
-Here is a parser line that creates an Access node which may resolve to a local variable, a method, etc.:
+Here is a parser line that creates an `Access` node which may resolve to a local variable, a method, etc.:
 
     - access
       on IDENTIFIER
