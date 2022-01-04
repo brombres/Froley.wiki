@@ -11,7 +11,7 @@
 - Constructors can use native types as parameters / node properties.
 - No extended `Cmd` node is created for native types.
 - Native types are not visited in `Visitor`.
-- Native types are copied but not `.cloned()` in copy constructors.
+- Native type properties are copied but not `.cloned()` in copy constructors.
 
 # Example
 Here is a parser line that creates an Access node which may resolve to a local variable, a method, etc.:
