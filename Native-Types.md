@@ -9,7 +9,7 @@
 
 # Description
 - Constructors can use native types as parameters / node properties.
-- No extended `Cmd` node is created for native types.
+- No extended `Cmd` nodes are created for native types.
 - Native types are not visited in `Visitor`.
 - Native type properties are copied but not `.cloned()` in copy constructors.
 
