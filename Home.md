@@ -4,6 +4,7 @@
 - [[Token Type Definitions]]
 - [[Scanner Command Reference]]
 - [[Parser Command Reference]]
+- [[Native-Types]]
 - [[Visitor API]]
 
 
