@@ -22,11 +22,12 @@ There are four types of comments in Froley:
 
 ## Sections
 
-A `.froley` file is comprised of three sections:
+A `.froley` file is comprised of four section types:
 
 - [tokens](Token-Type-Definitions)
 - [scanner](Scanner-Command-Reference)
 - [parser](Parser-Command-Reference)
+- [nativeTypes](Native-Types)
 
 ## Generated Files
 
