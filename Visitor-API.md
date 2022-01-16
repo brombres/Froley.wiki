@@ -1,19 +1,30 @@
-Base class `Visitor` uses a sophisticated multi-tiered double dispatch system (polymorphic callbacks). By default an extended `Visitor` will visit each node in an AST, rebuilding the AST by reassigning each child to be the node resulting from visiting the child. The rebuilt AST will be the same unless you overload various node handlers to return different nodes - for example, you may define the `on()` for a general `Access` node to return a resolved `GetVar` node instead.
+Base class `Visitor` uses a sophisticated multi-tiered double dispatch system (polymorphic parameter-based method selection). By default an extended `Visitor` will visit each node in an AST, rebuilding the AST by reassigning each child to be the node resulting from visiting the child. The rebuilt AST will be the same unless you overload various node handlers to return different nodes - for example, you may define the `on()` for a general `Access` node to return a resolved `GetVar` node instead.
+
+Here is the standard per-node call sequence for a standard `Visitor`. By default each handler invokes calls to the indented handlers underneath - `on()` invokes `on_visit_content()` by default while `on_visit_content()` invokes `on_visit_node()` and then `on_visit_children()`.
+
+    on(cmd:CmdType)->Cmd
+      on_visit_content(cmd:CmdType)
+        on_visit_node(cmd:CmdType)
+        on_visit_children(cmd:CmdType)
 
 Due to the double dispatch system, the visitor methods you *call* are not the same as the methods you *overload* to change behavior. The table below shows the mapping.
 
-Method Call          | Called Methods
----------------------|----------------------
-visit(Cmd)-&gt;Cmd      | on(CmdType)-&gt;Cmd<br>&rarr; on\_visit(CmdType)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&rarr; on\_visit\_children(CmdType)
-handle\_visit(Cmd)-&gt;Cmd      | on\_visit(CmdType)<br>&rarr; on\_visit\_children(CmdType)
-visit\_children(Cmd) | on\_visit\_children(CmdType)
+Method Call                  | Overloadable Handler
+-----------------------------|----------------------
+visit(Cmd)-&gt;Cmd           | on(CmdType)-&gt;Cmd
+visit\_content(Cmd)-&gt;Cmd  | on\_visit(CmdType)
+visit\_node(Cmd)-&gt;Cmd     | on\_visit\_node(CmdType)
+visit\_children(Cmd)-&gt;Cmd | on\_visit\_children(CmdType)
 
-Here is a table describing the overloadable callbacks in more detail.
+Note that all the *visit* methods return values while only one of the *on* handlers returns a value. `visit()` returns the result of `on()` while the other *visit* methods return their argument, unmodified, for chaining purposes.
 
-Visit Callback         | Description
------------------------|----------------------
-on(CmdType)->Cmd   | If this is overloaded, `on_visit()` and `on_visit_children()` are not automatically invoked. If desired, explicitly call `handle_visit(cmd)` (which calls `visit_children(cmd)` by default) or just `visit_children(cmd)`. Return `null` to delete this node from the AST, return `cmd` to leave it as-is, or return a new or different Cmd node to replace this node. If `on(CmdType)` is not overloaded then the following two methods will be called in sequence:
-on\_visit(CmdType) | Overload this to prevent child nodes from being automatically visited. Explicitly call `visit_children(cmd)` if and when you want to visit child nodes.
+Here is a table describing the overloadable handlers in more detail.
+
+Visit Callback               | Description
+-----------------------------|----------------------
+on(CmdType)-&gt;Cmd          | Overload this to return a different Cmd node to replace the given subtree.
+on\_visit(CmdType)           | Overload this to handle the order in which the node content (properties and children) is visited. By default invokes `on_visit_node()` and then `on_visit_children()`.
+on\_visit\_node(CmdType)     | Overload/overide this to define non-child-node properties are visited for a given node type.
 on\_visit\_children(CmdType) | Overload/overide this to define how child nodes are visited for a given node type.
 
 In extended `Visitor` classes you only need to overload the node types you want to add custom logic to.
