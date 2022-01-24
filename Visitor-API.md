@@ -4,7 +4,6 @@ Here is the standard per-node call sequence for a standard `Visitor`. By default
 
     on(cmd:CmdType)->Cmd
       on_visit_content(cmd:CmdType)
-        on_visit_node(cmd:CmdType)
         on_visit_children(cmd:CmdType)
       on_validate(cmd:CmdType)->Cmd
 
@@ -14,7 +13,6 @@ Method Call                  | Overloadable Handler
 -----------------------------|----------------------
 visit(Cmd)-&gt;Cmd           | on(CmdType)-&gt;Cmd
 visit\_content(Cmd)-&gt;Cmd  | on\_visit(CmdType)
-visit\_node(Cmd)-&gt;Cmd     | on\_visit\_node(CmdType)
 visit\_children(Cmd)-&gt;Cmd | on\_visit\_children(CmdType)
 validate(Cmd)-&gt;Cmd        | on\_validate(CmdType)
 
@@ -25,8 +23,7 @@ Here is a table describing the overloadable handlers in more detail.
 Visit Callback                | Description
 ------------------------------|----------------------
 on(CmdType)-&gt;Cmd           | Overload this to return a different Cmd node to replace the given subtree and/or to have total control over how the given node is visited.
-on\_visit(CmdType)            | Overload this to handle the order in which the node content (properties and children) is visited. By default invokes `on_visit_node()` and then `on_visit_children()`.
-on\_visit\_node(CmdType)      | Overload/overide this to define non-child-node properties are visited for a given node type.
+on\_visit(CmdType)            | Overload this to handle visiting the node without needing a return value. By default it simply invokes `on_visit_children()`.
 on\_visit\_children(CmdType)  | Overload/overide this to define how child nodes are visited for a given node type.
 on\_validate(CmdType)-&gt;Cmd | Overload/overide this to convert a node to another type after all the standard calls have been made.
 
