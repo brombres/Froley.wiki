@@ -94,11 +94,12 @@ Operator                | Description
 not                     | Logical `not` - `if (not hasAnother) ...`.
 and, or                 | Logical AND and OR. `if (hasAnother and nextIs(';')) ...`.
 
-## Terms
+## Functions
 
 Expression                            | Description
 --------------------------------------|--------------------------------------------------------------------
 consume(*"symbol"*)<br>consume(*TOKEN\_TYPE*) | Read and discard the next token if it matches the specified type. Evaluates to true on success.
+consume(@*"content"*) | Read and discard the next token if its *string content matches the specified value*, regardless of token type. Evaluates to true on success. Only tokens with the `[content]` attribute have string content.
 hasAnother                            | Evaluates to `true` if another input token is available.
 nextHasAttribute(*attribute-name*)    | Returns true if the next token has the named attribute - `if (nextHasAttribute(content)) ...`.
 nextIs(*"symbol"*)<br>nextIs(*TOKEN\_TYPE*) | Evaluates to `true` if the next available token has the specified type.

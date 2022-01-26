@@ -111,7 +111,7 @@ Operator                | Description
 not                     | Logical `not` - `if (not hasAnother) ...`.
 and, or                 | Logical AND and OR. `if (hasAnother and nextIs(';')) ...`.
 
-## Terms
+## Functions
 
 Expression                            | Description
 --------------------------------------|--------------------------------------------------------------------
