@@ -12,8 +12,6 @@ The topmost routine is the **start routine**. The Scanner framework repeatedly c
 
 Routines cannot accept arguments or return values (use global variables if needed).
 
-Scanner routines must `return` at the end or else execution will continue to the next routine.
-
 Any tokens created or produced are added to a **token queue**, which then becomes the input for the [Parser](Parser Command Reference).
 
 # Variables
@@ -64,7 +62,7 @@ Statement                             | Description
 `++`                                  | Increment operator. Increment variables with `++varname` or `varname++`.
 `--`                                  | Decrement operator. Decrement variables with `--varname` or `varname--`.
 `->` *TOKEN_NAME*<br>`->` *"symbol"*  | `->` is an alias for `produce`.
-*routine-name*                        | Call the named routine. If the routine does not `produce` or `restart` then control will return to the following line.
+*routine-name*                        | Call the named routine. If the routine does not `produce` or `restart` then control will return to the following line of the calling routine.
 call `user-routine-name`              | Call an arbitrarily-named **user routine** AKA "native routine". The routine is not defined in the `.froley` file, but rather in the `ScannerCore` class that Froley generates. Define the method by overriding it in the customizable `Scanner` class which extends `ScannerCore`.
 collect *"string"*                    | Add the specified literal string to the internal scan buffer.
 collect *'character'*                 | Add the specified literal character to the internal scan buffer.
