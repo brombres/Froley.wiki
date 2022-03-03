@@ -51,7 +51,7 @@ Statement                             | Description
 `--`                                  | Decrement operator. Decrement variables with `--varname` or `varname--`.
 `->` *NodeType(...)*                  | `->` is an alias for `produce`.
 *routine-name*                        | Call the named routine. If the routine does not `produce` or `restart` then control will return to the following line.
-call `user-routine-name`              | Call an arbitrarily-named **user routine** AKA "native routine". The routine is not defined in the `.froley` file, but rather in the `Parser` class that Froley generates. Define the method there.
+call `user-routine-name`              | Call an arbitrarily-named **user routine** AKA "native routine". The routine is not defined in the `.froley` file, but rather in the `ParserCore` class that Froley generates. Define the method by overriding it in the customizable `Parser` class which extends `ParserCore`.
 create *NodeType*<br>create *NodeType(args)* | Push a new Cmd node on the internal **stack** and continue execution. See [Creating Nodes](#creating-nodes).
 createList<br>createList *ListType*   | Creates a `CmdList` or extended `CmdList` node that contains all the nodes on the **stack** since the most recent `beginList` command. The resulting list is pushed back on the **stack**.
 createNull                            | Pushes a null reference onto the node stack.
