@@ -32,6 +32,7 @@ Parser routines automatically `return` at the end if no explicit `return` comman
 Name    | Description
 --------|-----------------------
 content | Read-only. See [Creating Nodes](#creating-nodes).
+disable_output | Incrementing or setting to non-zero causes node creation commands to have no effect (`createNull`, `produce NodeType(...)`, `produceList`, etc.). This allows parsing through source code for purposes other than creating an AST.
 
 # Literals
 
