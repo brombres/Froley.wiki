@@ -59,6 +59,7 @@ createNull                            | Pushes a null reference onto the node st
 discardList                           | Cancels the most recent `beginList`. The **stack** is unaltered.
 discardPosition                       | Discards the most recent `savePosition`.
 mustConsume(*"symbol"*)<br>mustConsume(*TOKEN\_TYPE*) | If the next token matches the specified type, read and discard it. Otherwise throw an error.
+mustConsume(@*"content"*) |  If the string `[content]` of the next token matches the specified type, read and discard it. Otherwise throw an error.
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
 print *arg1* [*arg2*...]              | Prints one or more expressions without a newline.
 println *arg1* [*arg2*...]            | Prints one or more expressions followed by a newline.
@@ -104,6 +105,7 @@ consume(@*"content"*) | Read and discard the next token if its *string content m
 hasAnother                            | Evaluates to `true` if another input token is available.
 nextHasAttribute(*attribute-name*)    | Returns true if the next token has the named attribute - `if (nextHasAttribute(content)) ...`.
 nextIs(*"symbol"*)<br>nextIs(*TOKEN\_TYPE*) | Evaluates to `true` if the next available token has the specified type.
+nextIs(@*"content"*) | Evaluates to `true` if the string content of the next token matches the specified value regardless of token type. Only tokens with the `[content]` attribute have string content.
 read                                  | Reads the next input token.
 
 ## Creating Nodes
