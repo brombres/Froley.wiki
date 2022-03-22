@@ -1,6 +1,12 @@
-Base class `Visitor` uses a sophisticated multi-tiered double dispatch system (polymorphic parameter-based method selection). By default an extended `Visitor` will visit each node in an AST, rebuilding the AST by reassigning each child to be the node resulting from visiting the child. The rebuilt AST will be the same unless you overload various node handlers to return different nodes - for example, you may define the `on()` for a general `Access` node to return a resolved `GetVar` node instead.
+Froley generates and updates two different "Visitor" base classes that can be used to analyze and/or rebuild an AST: `Visitor` and `InspectionVisitor`.
 
-Here is the standard per-node call sequence for a standard `Visitor`. By default each handler invokes calls to the indented handlers underneath - for example, `on()` invokes `on_visit_content()` and then `on_validate()`.
+Both Visitor classes use a sophisticated multi-tiered double dispatch system that allows calls to be initiated on base class `Cmd` references while ensuring that the calls are dispatched to the appropriate extended-class overloads.
+
+# `Visitor`
+
+Base class `Visitor` is a "rebuilding" Visitor. By default it will visit each node in an AST, rebuilding the AST by reassigning each child to be the node resulting from visiting the child. The rebuilt AST will be the same unless you overload various node handlers to return different nodes - for example, you may define the `on()` for a general `Access` node to return a resolved `GetVar` node instead.
+
+Here is the standard per-node call sequence for a standard `Visitor`. By default each handler invokes calls to the indented handlers underneath - for example, the default implementation of `on()` invokes `on_visit_content()` and then `on_validate()`.
 
     on(cmd:CmdType)->Cmd
       on_visit_content(cmd:CmdType)
@@ -28,4 +34,20 @@ on\_visit\_children(CmdType)  | Overload/overide this to define how child nodes 
 on\_validate(CmdType)-&gt;Cmd | Overload/overide this to convert a node to another type after all the standard calls have been made.
 
 In extended `Visitor` classes you only need to overload the node types you want to add custom logic to.
+
+# `InspectionVisitor`
+
+Base class `InspectionVisitor<<$ReturnType>>` is designed to analyze an AST without necessarily modifying the structure. It allows custom data to be passed back from `visit()` calls and it allows the AST traversal to terminate early with a call to `halt()`.
+
+The API is simpler than that of `Visitor`. Traversal logic is fully contained in the default `on()` handlers, with each default `on(CmdType)` calling `on_enter(CmdType)` as that node is visited.
+
+    on(cmd:CmdType)->$ReturnType
+      on_enter(cmd:CmdType)
+
+Due to the double dispatch system, the visitor methods you *call* are not the same as the methods you *overload* to change behavior. The table below shows the mapping.
+
+Method Call                  | Overloadable Handler
+-----------------------------|----------------------
+visit(Cmd)-&gt;$ReturnType   | on(CmdType)-&gt;$ReturnType
+enter(Cmd)                   | on\_enter(CmdType)
 
