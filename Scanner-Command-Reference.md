@@ -77,7 +77,7 @@ print *arg1* [*arg2*...]              | Prints one or more expressions without a
 println *arg1* [*arg2*...]            | Prints one or more expressions followed by a newline.
 produce *TOKEN_NAME*<br>produce *"symbol"* | `create`s a Token and then restarts the Scanner from the **start routine**.
 restart<br>restart *routine-name*     | Restarts the Scanner from the **start routine**. A new **start routine** can optionally be specified.
-restorePosition                       | Rewinds the input to the point of the most recent `savePosition`.
+restorePosition                       | Rewinds the input to the point of the most recent `savePosition`. Any tokens created since that point are discarded.
 return                                | Returns from the current routine. If execution reaches the end of a scanner routine and there is not `return`, execution continues on into the next routine.
 savePosition                          | Saves the current input position (line and column, etc.) to be either rewound to with `restorePosition` or else discarded with `discardPosition`.
 syntaxError<br>syntaxError *"message"* | Throws a CompileError with either a default "unexpected input" message or a custom message.
