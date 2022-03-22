@@ -56,6 +56,7 @@ call `user-routine-name`              | Call an arbitrarily-named **user routine
 create *NodeType*<br>create *NodeType(args)* | Push a new Cmd node on the internal **stack** and continue execution. See [Creating Nodes](#creating-nodes).
 createList<br>createList *ListType*   | Creates a `CmdList` or extended `CmdList` node that contains all the nodes on the **stack** since the most recent `beginList` command. The resulting list is pushed back on the **stack**.
 createNull                            | Pushes a null reference onto the node stack.
+createTokenList                       | Pushes a `TokenList` node onto the node stack that contains all the `.tokens:Token[]` that have been read since the most recent call to `savePosition`. The saved position is consumed. See also `produceTokenList`. 
 discardList                           | Cancels the most recent `beginList`. The **stack** is unaltered.
 discardPosition                       | Discards the most recent `savePosition`.
 mustConsume(*"symbol"*)<br>mustConsume(*TOKEN\_TYPE*) | If the next token matches the specified type, read and discard it. Otherwise throw an error.
@@ -66,6 +67,7 @@ println *arg1* [*arg2*...]            | Prints one or more expressions followed 
 produce *NodeType*<br>produce *NodeType(args)* | Executes a `create NodeType(...)` and then returns from the current routine.
 produceNull                           | Pushes a null reference on the **stack** and then returns from the current routine.
 produceList<br>produceList *ListType* | Executes a `createList ...` and then returns from the current routine.
+produceTokenList                      | Executes `createTokenList` and then returns from the current routine.
 restorePosition                       | Rewinds the input to the point of the most recent `savePosition`.
 return                                | Returns from the current routine. If execution reaches the end of a parser routine a `return` happens automatically.
 savePosition                          | Saves the current input position (line and column, etc.) to be either rewound to with `restorePosition` or else discarded with `discardPosition`.
