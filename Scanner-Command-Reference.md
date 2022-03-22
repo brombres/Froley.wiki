@@ -12,7 +12,7 @@ The topmost routine is the **start routine**. The Scanner framework repeatedly c
 
 Routines cannot accept arguments or return values (use global variables if needed).
 
-Any tokens created or produced are added to a **token queue**, which then becomes the input for the [Parser](Parser Command Reference).
+Any tokens created or produced are added to a **token queue**, which then becomes the input for the [Parser](Parser-Command-Reference).
 
 # Variables
 
