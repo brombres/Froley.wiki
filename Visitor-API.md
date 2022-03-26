@@ -37,14 +37,14 @@ In extended `Visitor` classes you only need to overload the node types you want 
 
 # `InspectionVisitor`
 
-Base class `InspectionVisitor<<$ReturnType>>` is designed to analyze an AST without necessarily modifying the structure. It allows custom data to be passed back from `visit()` calls and it allows the AST traversal to terminate early with a call to `halt()`.
+Base class `InspectionVisitor<<$ReturnType>>` is designed to analyze an AST without necessarily modifying the structure. It allows custom data to be passed back from `visit()` calls and AST traversal terminates early with a non-zero (non-null, non-false) return value.
 
 The API is simpler than that of `Visitor`. Traversal logic is fully contained in the default `on()` handlers, with each default `on(CmdType)` calling `on_enter(CmdType)` as that node is visited.
 
     on(cmd:CmdType)->$ReturnType
       on_enter(cmd:CmdType)
 
-Due to the double dispatch system, the visitor methods you *call* are not the same as the methods you *overload* to change behavior. The table below shows the mapping.
+Due to the double dispatch system, the visitor methods you *call* are not the same as the methods you overload to change behavior. The table below shows the mapping.
 
 Method Call                  | Overloadable Handler
 -----------------------------|----------------------
