@@ -44,10 +44,38 @@ The API is simpler than that of `Visitor`. Traversal logic is fully contained in
     on(cmd:CmdType)->$ReturnType
       on_enter(cmd:CmdType)
 
-Due to the double dispatch system, the visitor methods you *call* are not the same as the methods you overload to change behavior. The table below shows the mapping.
+Due to the double dispatch system, the visitor methods you *call* are not the same as the methods you override or overload to change behavior. The table below shows the mapping.
 
-Method Call                  | Overloadable Handler
------------------------------|----------------------
+Method Call                  | Overridable/Overloadable Handler
+-----------------------------|---------------------------------
 visit(Cmd)-&gt;$ReturnType   | on(CmdType)-&gt;$ReturnType
 enter(Cmd)                   | on\_enter(CmdType)
 
+Here are two common InspectionVisitor patterns:
+
+1. Search for something specific, then return the result immediately. In this case extend `InspectionVisitor<<$ResultType>>`, then override `on()` methods and return true/non-null/non-zero when you find what you're looking for. For example, to check and see if a node subtree contains a `Return` node:
+
+        ...
+        if (ContainsReturn.visit(cmd)) ...
+        ...
+        class ContainsReturn : InspectionVisitor<<Logical>> [singleton]
+          METHODS
+            method on( cmd:Return )->Logical
+              return true
+        endClass
+
+2. Visit every node without stopping early. In this case extend `InspectionVisitor` and overload `on_enter()` methods that you're interested in performing analysis on. For example, to build a table of all unique literal strings in an AST:
+
+        local collector = StringCollector()
+        @trace collector.unique_strings
+        ...
+        class StringCollector : InspectionVisitor
+          PROPERTIES
+            unique_strings = Set<<String>>()
+
+          METHODS
+            method on_enter( cmd:LiteralString )
+              unique_strings.add( cmd )
+        endClass
+
+          
