@@ -88,8 +88,8 @@ Control Structure                     | Description
 --------------------------------------|--------------------------------------------------------------------
 if (*condition*) ...<br>elseIf (*condition*) ...<br>else ... | Single line `if` statement; separate multiple commands with `;`.
 if (*condition*)<br>&nbsp;&nbsp;...<br>elseIf (*condition*)<br>&nbsp;...<br>else<br>&nbsp;&nbsp;...<br>endIf | Multi-line line `if` statement.
-match buffer<br>&nbsp;&nbsp;produceAny [section]<br>&nbsp;&nbsp;case "*string*": ...<br>&nbsp;&nbsp;case "*string*"<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;others: ...<br>endMatch | [Match-Buffer](#match-buffer).
-match input<br>&nbsp;&nbsp;produceAny [section]<br>&nbsp;&nbsp;case "*string*": ...<br>&nbsp;&nbsp;case "*string*"<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;others: ...<br>endMatch | [Match-Input](#match-input).
+match buffer<br>&nbsp;&nbsp;produceAny [section]<br>&nbsp;&nbsp;case "*string*": ...<br>&nbsp;&nbsp;case ~"anycase": ...<br>&nbsp;&nbsp;case "*string*"<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;others: ...<br>endMatch | [Match-Buffer](#match-buffer).
+match input<br>&nbsp;&nbsp;produceAny [section]<br>&nbsp;&nbsp;case "*string*": ...<br>&nbsp;&nbsp;case ~"anycase": ...<br>&nbsp;&nbsp;case "*string*"<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;others: ...<br>endMatch | [Match-Input](#match-input).
 while (*condition*) ...               | Single line `while` loop; separate multiple commands with `;`.
 while (*condition*)<br>&nbsp;&nbsp;...<br>endWhile | Multi-line `while` loop.
 
@@ -130,6 +130,7 @@ The `match input` control structure contains any number of `case "symbol"` state
     match input
       case "+":  produce SYMBOL_PLUS
       case "++": produce SYMBOL_PLUS_PLUS
+      case ~"true": produce KEYWORD_TRUE # matches "true", "True", "TRUE", etc.
       others: ...
     endMatch
 
