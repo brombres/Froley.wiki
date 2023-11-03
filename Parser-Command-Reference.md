@@ -36,11 +36,14 @@ disable_output | Incrementing or setting to non-zero causes node creation comman
 
 # Literals
 
-    "abc"  # a String
-    'a'    # a Character
-    123    # an Integer
-    true   # Logical true
-    false  # Logical false
+Example | Description
+--------|--------------
+`"abc"`         | A String
+`'a'`           | A Character
+`123`           | An Integer
+`true`          | Logical true
+`false`         | Logical false
+<code>&#96;(-1.0).acos&#96;</code> | A Native Literal expression (see [Creating Nodes](#creating-nodes))
 
 Strings and Characters are mostly interchangeable. The only caveat is if the initial value of a variable is a Character, it will not be able to later store a String.
 
@@ -113,11 +116,11 @@ read                                  | Reads the next input token.
 ## Creating Nodes
 
 - Commands `create XYZ` and `produce XYZ` will create a new extended `Cmd` node called `XYZ` and push it on the **stack**.
-- If arguments `create XYZ(alpha,beta)` are given, then `XYZ` is given properties `alpha:Cmd` and `beta:Cmd`. Two values are popped off the stack and assigned to `beta` and then `alpha` before the `XYZ` node is pushed on the stack.
+- If arguments `create XYZ(alpha,beta)` are given, then `XYZ` is given properties `alpha:Cmd` and `beta:Cmd`. Two values are popped off the stack; the topmost value is assigned to `beta` and the next value to `alpha` before the `XYZ` node is pushed on the stack.
 - Specific property types can be declared: `create Routine(name:String,statements:Statements)`. Each property still pops one node off the stack, but in the case of `String` or `Integer` (etc.), that node's `to->String` or `to->Int32` (etc.) method is called to convert the node into a value.
 - There are five built-in types: `String`, `Real`, `Integer`, `Character`, and `Logical`. Any other type names are assumed to be the names of extended `Cmd` types.
 - Node properties can be assigned the value `content`: `on STRING -> LiteralString(value=content)`. When this happens, instead of popping off a node from the stack, `value` gets its value from the string content of the associated token. Assigning `content` to a property makes it a `String` property by default unless another built-in type is declared.
-- Finally, node properties can be assigned an arbitrary string of native code. The content of the string, as native code, is assigned to the property. For example, `create LiteralLogical(value="true")` initializes `value` with the value `true`, not with the string `"true"`.
+- Finally, node properties can be assigned an arbitrary backtick-delimited string of native code called a **native literal**. The content of the string, as native code, is assigned to the property. For example, ``create Number(value=`(-1.0).acos`)`` initializes `value` with result of the expression `(-1.0).acos` (the value of π).
 
 # Example
 
