@@ -67,10 +67,12 @@ mustConsume(@*"content"*) |  If the string `[content]` of the next token matches
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
 print *arg1* [*arg2*...]              | Prints one or more expressions without a newline.
 println *arg1* [*arg2*...]            | Prints one or more expressions followed by a newline.
+*varname* = pop                       | Pops a Cmd node off the command stack and stores it in *varname*, which will be automatically created as a global variable.
 produce *NodeType*<br>produce *NodeType(args)* | Executes a `create NodeType(...)` and then returns from the current routine.
 produceNull                           | Pushes a null reference on the **stack** and then returns from the current routine.
 produceList<br>produceList *ListType* | Executes a `createList ...` and then returns from the current routine.
 produceTokenList                      | Executes `createTokenList` and then returns from the current routine.
+push *varname*                        | Pushes the Cmd node value of variable *varname* onto the command stack.
 restorePosition                       | Rewinds the input to the point of the most recent `savePosition`.
 return                                | Returns from the current routine. If execution reaches the end of a parser routine a `return` happens automatically.
 savePosition                          | Saves the current input position (line and column, etc.) to be either rewound to with `restorePosition` or else discarded with `discardPosition`.
