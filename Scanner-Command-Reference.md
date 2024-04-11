@@ -63,7 +63,6 @@ Statement                             | Description
 `--`                                  | Decrement operator. Decrement variables with `--varname` or `varname--`.
 `->` *TOKEN_NAME*<br>`->` *"symbol"*  | `->` is an alias for `produce`.
 *routine-name*                        | Call the named routine. If the routine does not `produce` or `restart` then control will return to the following line of the calling routine.
-call `user-routine-name`              | Call an arbitrarily-named **user routine** AKA "native routine". The routine is not defined in the `.froley` file, but rather in the `ScannerCore` class that Froley generates. Define the method by overriding it in the customizable `Scanner` class which extends `ScannerCore`.
 collect *"string"*                    | Add the specified literal string to the internal scan buffer.
 collect *'character'*                 | Add the specified literal character to the internal scan buffer.
 create *TOKEN_NAME*<br>create *"symbol"* | Creates a Token of the specified type, storing the scan buffer as the Token's `.content:String` if the token is defined with the `[content]` attribute, adds the Token to the output queue, and clears the scan buffer.
@@ -114,6 +113,7 @@ and, or                 | Logical AND and OR. `if (hasAnother and nextIs(';')) .
 Expression                            | Description
 --------------------------------------|--------------------------------------------------------------------
 buffer                                | The current string contents of the **scan buffer** - see [Variables](#variables).
+call `user-routine-name`              | Call an arbitrarily-named **user routine** AKA "native routine". The routine is not defined in the `.froley` file, but rather in the `ScannerCore` class that Froley generates. Define the method by overriding it in the customizable `Scanner` class which extends `ScannerCore`. User routines must return `Int`, and the return value may be utilized by Froley code.
 Character(*integer*)                  | Create a Character using an integer character code - `Character(10)` is equivalent to `\n`.
 consume(*'character'*)<br>consume(*"string"*)<br>consume(*{pattern}*) | Read and discard the specified sequence if possible; evaluates to `true` on success. No characters are removed if there is not a full match.
 hasAnother                            | Evaluates to `true` if another input character is available.
