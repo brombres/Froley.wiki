@@ -62,7 +62,6 @@ Statement                             | Description
 `++`                                  | Increment operator. Increment variables with `++varname` or `varname++`.
 `--`                                  | Decrement operator. Decrement variables with `--varname` or `varname--`.
 `->` *NodeType(...)*                  | `->` is an alias for `produce`.
-*routine-name*                        | Call the named routine. If the routine does not `produce` or `restart` then control will return to the following line of the calling routine.
 create *NodeType*<br>create *NodeType(args)* | Push a new Cmd node on the internal **stack** and continue execution. See [Creating Nodes](#creating-nodes).
 createList<br>createList *ListType*   | Creates a `CmdList` or extended `CmdList` node that contains all the nodes on the **stack** since the most recent `beginList` command. The resulting list is pushed back on the **stack**.
 createNull                            | Pushes a null reference onto the node stack.
@@ -116,6 +115,7 @@ and, or                 | Logical AND and OR. `if (hasAnother and nextIs(';')) .
 
 Expression                            | Description
 --------------------------------------|--------------------------------------------------------------------
+*routine-name*                        | Call the named routine. The routine returns an integer (default: "0").
 call *user-routine-name*              | Call an arbitrarily-named **user routine** AKA "native routine". The routine is not defined in the `.froley` file, but rather in the `ParserCore` class that Froley generates. Define the method by overriding it in the customizable `Parser` class which extends `ParserCore`. User routines return an Int.
 consume(*"symbol"*)<br>consume(*TOKEN\_TYPE*) | Read and discard the next token if it matches the specified type. Evaluates to true on success.
 consume(@*"content"*) | Read and discard the next token if its *string content matches the specified value*, regardless of token type. Evaluates to true on success. Only tokens with the `[content]` attribute have string content.
