@@ -72,9 +72,9 @@ discardPosition                       | Discards the most recent `savePosition`.
 mustConsume(*"symbol"*)<br>mustConsume(*TOKEN\_TYPE*) | If the next token matches the specified type, read and discard it. Otherwise throw an error.
 mustConsume(@*"content"*) |  If the string `[content]` of the next token matches the specified type, read and discard it. Otherwise throw an error.
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
+pop *varname*                         | Pops a Cmd node off the command stack and stores it in *varname*, which will be automatically created as a global variable if it doesn't already exist.
 print *arg1* [*arg2*...]              | Prints one or more expressions without a newline.
 println *arg1* [*arg2*...]            | Prints one or more expressions followed by a newline.
-*varname* = pop                       | Pops a Cmd node off the command stack and stores it in *varname*, which will be automatically created as a global variable.
 produce *NodeType*<br>produce *NodeType(args)* | Executes a `create NodeType(...)` and then returns from the current routine.
 produceNull                           | Pushes a null reference on the **stack** and then returns from the current routine.
 produceList<br>produceList *ListType* | Executes a `createList ...` and then returns from the current routine.
