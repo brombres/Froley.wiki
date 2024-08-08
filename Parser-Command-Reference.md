@@ -69,6 +69,7 @@ createTokenList                       | Pushes a `TokenList` node onto the node 
 createTokenListPreservingStack        | Like `createTokenList` but preserves the command stack's contents.
 discardList                           | Cancels the most recent `beginList`. The **stack** is unaltered.
 discardPosition                       | Discards the most recent `savePosition`.
+duplicate                             | Duplicates the top of the stack so that the top two items on the stack reference the same Cmd.
 mustConsume(*"symbol"*)<br>mustConsume(*TOKEN\_TYPE*) | If the next token matches the specified type, read and discard it. Otherwise throw an error.
 mustConsume(@*"content"*) |  If the string `[content]` of the next token matches the specified type, read and discard it. Otherwise throw an error.
 noAction                              | Does nothing. Useful as a placeholder single command for `if` & `while`.
